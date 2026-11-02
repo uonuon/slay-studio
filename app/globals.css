@@ -1275,3 +1275,14 @@ html:has(.site){scroll-behavior:smooth;}
 .site .policy-box .checkrow{font-size:13px;text-transform:none;letter-spacing:normal;margin:0;}
 .site .policy-box .checkrow input[type=checkbox]{accent-color:#FF2D87;}
 .site button.is-off{opacity:.5;}
+
+/* materials: search, category filters, group headers, typeable qty */
+.matsearch{width:100%;margin:0 0 10px;}
+.matcats{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
+.matcats::-webkit-scrollbar{display:none;}
+.matcat{flex:0 0 auto;white-space:nowrap;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);}
+.matcat.on{background:var(--sage);border-color:var(--sage);color:#fff;}
+.matgroup{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 2px 7px;}
+.matgroup span{font-weight:500;opacity:.7;margin-inline-start:4px;}
+:is(.admin,.wrap) .qinput{width:50px;text-align:center;font-size:19px;min-width:0;padding:3px 2px;border:1px solid transparent;border-radius:8px;background:transparent;}
+:is(.admin,.wrap) .qinput:focus{border-color:var(--sage);background:#fff;outline:none;}

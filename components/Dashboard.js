@@ -382,28 +382,66 @@ function Money({ bookings, settings }) {
   );
 }
 
+// Starter categories offered in the picker; owner can type any new one.
+const MAT_CATS = ["Curly hair", "Straight hair", "Colors", "Accessories", "Tools"];
+
 function MaterialsPanel() {
   const { t } = useLang();
   const [list, setList] = useState([]);
   const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("all");
   const load = async () => setList(await store.listMaterials());
   useEffect(() => { load(); }, []);
 
   const isLow = (m) => m.lowAt > 0 && (m.qty || 0) <= m.lowAt;
-  const sorted = [...list].sort((a, b) => (isLow(b) - isLow(a)) || a.name.localeCompare(b.name));
   const lowCount = list.filter(isLow).length;
+  const cats = [...new Set([...MAT_CATS, ...list.map((m) => m.category).filter(Boolean)])];
+  const usedCats = [...new Set(list.map((m) => m.category || ""))];
+
+  const needle = q.trim().toLowerCase();
+  const shown = list
+    .filter((m) => cat === "all" || (m.category || "") === cat)
+    .filter((m) => !needle || [m.name, m.note, m.category].some((x) => (x || "").toLowerCase().includes(needle)))
+    .sort((a, b) => (isLow(b) - isLow(a)) || a.name.localeCompare(b.name));
+  // Group by category (named categories first, uncategorized last).
+  const groups = [...new Set(shown.map((m) => m.category || ""))]
+    .sort((a, b) => (!a - !b) || a.localeCompare(b))
+    .map((c) => [c, shown.filter((m) => (m.category || "") === c)]);
 
   return (
     <div className="panelcol">
       <div className="sched-top"><button className="pink" onClick={() => setAdding((v) => !v)}>＋ {t("addMaterial")}</button></div>
+      <datalist id="matcats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
       {lowCount > 0 && (
         <div className="card" style={{ borderColor: "rgba(236,200,115,.4)" }}>
           <div className="meta" style={{ color: "var(--warn)" }}>⚠︎ {t("lowStockN", { n: lowCount })}</div>
         </div>
       )}
       {adding && <MaterialForm onDone={() => { setAdding(false); load(); }} />}
+      {list.length > 0 && (
+        <>
+          <input className="matsearch" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={"🔍 " + t("searchMaterials")} />
+          {usedCats.length > 1 && (
+            <div className="matcats">
+              <button className={"matcat" + (cat === "all" ? " on" : "")} onClick={() => setCat("all")}>{t("allCats")} · {list.length}</button>
+              {usedCats.slice().sort((a, b) => (!a - !b) || a.localeCompare(b)).map((c) => (
+                <button key={c || "_"} className={"matcat" + (cat === c ? " on" : "")} onClick={() => setCat(c)}>
+                  {c || t("uncategorized")} · {list.filter((m) => (m.category || "") === c).length}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       {list.length === 0 && !adding && <div className="card"><div className="empty"><span className="big">📦</span>{t("noMaterials")}</div></div>}
-      {sorted.map((m) => <MaterialRow key={m.id} m={m} onChange={load} />)}
+      {list.length > 0 && shown.length === 0 && <div className="card"><div className="empty">{t("noMatches")}</div></div>}
+      {groups.map(([c, items]) => (
+        <div key={c || "_"}>
+          {(groups.length > 1 || c) && <div className="matgroup">{c || t("uncategorized")} <span>{items.length}</span></div>}
+          {items.map((m) => <MaterialRow key={m.id} m={m} onChange={load} />)}
+        </div>
+      ))}
     </div>
   );
 }
@@ -411,18 +449,21 @@ function MaterialsPanel() {
 function MaterialForm({ onDone }) {
   const { t } = useLang();
   const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
   const [qty, setQty] = useState("");
   const [lowAt, setLowAt] = useState("");
   const [note, setNote] = useState("");
   const add = async () => {
     if (!name.trim()) return toast(t("materialNeedName"));
-    await store.saveMaterial({ id: uid(), name: name.trim(), qty: +qty || 0, lowAt: +lowAt || 0, note: note.trim(), createdAt: Date.now() });
+    await store.saveMaterial({ id: uid(), name: name.trim(), category: category.trim(), qty: +qty || 0, lowAt: +lowAt || 0, note: note.trim(), createdAt: Date.now() });
     toast(t("saved")); onDone();
   };
   return (
     <div className="card" style={{ margin: "0 0 10px", background: "var(--card-2)" }}>
       <label>{t("materialName")}</label>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("materialNamePh")} />
+      <label style={{ marginTop: 10, display: "block" }}>{t("matCategory")}</label>
+      <input value={category} onChange={(e) => setCategory(e.target.value)} list="matcats" placeholder={t("matCategoryPh")} />
       <div className="row2" style={{ marginTop: 10 }}>
         <div><label>{t("quantity")}</label><input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="numeric" /></div>
         <div><label>{t("lowAt")}</label><input value={lowAt} onChange={(e) => setLowAt(e.target.value)} inputMode="numeric" /></div>
@@ -438,12 +479,20 @@ function MaterialRow({ m, onChange }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(m.name);
+  const [category, setCategory] = useState(m.category || "");
   const [lowAt, setLowAt] = useState(m.lowAt || 0);
   const [note, setNote] = useState(m.note || "");
+  const [qtyStr, setQtyStr] = useState(String(m.qty || 0));
+  useEffect(() => { setQtyStr(String(m.qty || 0)); }, [m.qty]);
   const low = m.lowAt > 0 && (m.qty || 0) <= m.lowAt;
 
-  const adjust = async (d) => { await store.saveMaterial({ ...m, qty: Math.max(0, (m.qty || 0) + d) }); onChange(); };
-  const saveEdit = async () => { await store.saveMaterial({ ...m, name: name.trim(), lowAt: +lowAt || 0, note: note.trim() }); toast(t("saved")); onChange(); };
+  const setQty = async (n) => {
+    n = Math.max(0, Math.round(+n || 0));
+    setQtyStr(String(n));
+    if (n !== (m.qty || 0)) { await store.saveMaterial({ ...m, qty: n }); onChange(); }
+  };
+  const adjust = (d) => setQty((+qtyStr || 0) + d);
+  const saveEdit = async () => { await store.saveMaterial({ ...m, name: name.trim(), category: category.trim(), lowAt: +lowAt || 0, note: note.trim() }); toast(t("saved")); onChange(); };
   const del = async () => { await store.delMaterial(m.id); onChange(); };
 
   const sub = [
@@ -456,7 +505,15 @@ function MaterialRow({ m, onChange }) {
       <div className="erow-head" style={{ cursor: "default" }}>
         <div className="qtyctl">
           <button className="qbtn" onClick={() => adjust(-1)}>−</button>
-          <span className="qval">{m.qty || 0}</span>
+          <input
+            className="qval qinput"
+            value={qtyStr}
+            inputMode="numeric"
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setQtyStr(e.target.value.replace(/[^0-9]/g, ""))}
+            onBlur={() => setQty(qtyStr)}
+            onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }}
+          />
           <button className="qbtn" onClick={() => adjust(1)}>＋</button>
         </div>
         <div className="erow-info" style={{ cursor: "pointer" }} onClick={() => setOpen((v) => !v)}>
@@ -469,6 +526,8 @@ function MaterialRow({ m, onChange }) {
         <div className="erow-body">
           <label>{t("materialName")}</label>
           <input value={name} onChange={(e) => setName(e.target.value)} />
+          <label style={{ marginTop: 10, display: "block" }}>{t("matCategory")}</label>
+          <input value={category} onChange={(e) => setCategory(e.target.value)} list="matcats" placeholder={t("matCategoryPh")} />
           <label style={{ marginTop: 10, display: "block" }}>{t("lowAt")}</label>
           <input value={lowAt} onChange={(e) => setLowAt(e.target.value)} inputMode="numeric" />
           <label style={{ marginTop: 10, display: "block" }}>{t("blockNote")}</label>
