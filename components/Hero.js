@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 // is the way into the clip-in shop; the spinning seal books.
 export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
   const { t, lang } = useLang();
-  const seal = (t("sealText") + " ").repeat(lang === "ar" ? 2 : 3);
+  const seal = (t("sealText") + " ").repeat(2);
   return (
     <header className="hero">
       <div className="hero-copy">
@@ -24,11 +24,11 @@ export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
       </div>
 
       <div className="collage">
-        <figure className="tile tile-main">
+        <figure className="ctile ctile-main">
           <img src="/hero-braids.jpg" alt={t("heroAlt")} width="944" height="1118" fetchPriority="high" />
         </figure>
         {clipOn && (
-          <a className="tile tile-clip" href="/clip-ins">
+          <a className="ctile ctile-clip" href="/clip-ins">
             <img src="/hero-clip.jpg" alt="" width="720" height="1280" />
             <span className="sticker">{t("navClipLink")}</span>
           </a>
@@ -36,7 +36,7 @@ export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
         <button className="seal" onClick={onBook} aria-label={t("ctaBook")}>
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <defs><path id="sealpath" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
-            <text><textPath href="#sealpath" startOffset="0">{seal}</textPath></text>
+            <text><textPath href="#sealpath" startOffset="0" textLength="270" lengthAdjust="spacing">{seal.trim()}</textPath></text>
           </svg>
           <span className="seal-mid">{t("ctaBookShort")}</span>
         </button>
