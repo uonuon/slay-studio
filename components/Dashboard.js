@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { USE_FB } from "@/lib/firebase";
 import { LANES } from "@/lib/config";
 import { store } from "@/lib/store";
+import { syncCalendar } from "@/lib/calsync";
 import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
@@ -40,8 +41,15 @@ export default function Dashboard({ services, settings, setServices, setSettings
   useEffect(() => {
     let unsub = () => {};
     (async () => {
-      setBookings(await store.listBookings());
+      const all = await store.listBookings();
+      setBookings(all);
       unsub = store.subscribeBookings((bs) => setBookings(bs));
+      // Once per session, push every upcoming booking to Google Calendar, so
+      // the calendar catches up on anything a failed sync missed.
+      if (USE_FB && !sessionStorage.getItem("ss_calsync")) {
+        sessionStorage.setItem("ss_calsync", "1");
+        syncCalendar(all.filter((b) => b.date >= todayStr()));
+      }
     })();
     return () => unsub();
   }, []);
