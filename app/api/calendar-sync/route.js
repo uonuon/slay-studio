@@ -22,7 +22,11 @@ async function isOwner(idToken) {
     });
     if (!r.ok) return false;
     const email = (await r.json()).users?.[0]?.email || "";
-    return email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    // Owner logins allowed to manage the calendar. Add more in Vercel as
+    // OWNER_EMAILS="a@x.com,b@y.com" without changing code.
+    const owners = [ADMIN_EMAIL, "support@slay-studio.com", ...(process.env.OWNER_EMAILS || "").split(",")]
+      .map((e) => e.trim().toLowerCase()).filter(Boolean);
+    return owners.includes(email.toLowerCase());
   } catch (e) { return false; }
 }
 
