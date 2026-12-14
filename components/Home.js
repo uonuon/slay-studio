@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { LANE_META, LANES } from "@/lib/config";
+import { LANES } from "@/lib/config";
 import { groupStyles, hrs } from "@/lib/util";
 import { cldImg, IMG } from "@/lib/img";
 import { store } from "@/lib/store";
-import { useLang, laneLabel, tName } from "@/lib/i18n";
+import { useLang, laneLabel, tName, fmtTime } from "@/lib/i18n";
 
 // (AggregateRating JSON-LD moved server-side into components/SeoSections.js
 // so non-JS crawlers see it too — one HairSalon entity, no duplicates.)
@@ -16,7 +16,7 @@ const LANE_GRAD = {
   "Signature": "linear-gradient(150deg,#3C1530,#1E0F1E)",
 };
 
-export default function Home({ services, settings, onPick, mode = "studio", setMode }) {
+export default function Home({ services, settings, onPick, mode = "studio", setMode, clipOn = false }) {
   const { lang, t } = useLang();
   const home = mode === "home";
   const [filter, setFilter] = useState("all");
@@ -39,29 +39,6 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
   useEffect(() => {
     (async () => { try { setReviews(await store.listReviews()); } catch (e) {} })();
   }, []);
-
-  // scroll-reveal: sections render with .rv (hidden); add .in as they enter the viewport
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll(".site .rv:not(.in)"));
-    if (!els.length) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      els.forEach((el) => el.classList.add("in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-        });
-      },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.05 }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [filter, mode, services, reviews, settings]);
-
-  // editorial ticker — the studio's own style names, looped
-  const marqNames = !home && grps.length >= 3 ? grps.map((g) => tName(g.group, lang)) : [];
 
   const sortedReviews = [...reviews].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -89,127 +66,114 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
     return out;
   }, [settings?.colorSets]);
 
+  const addr = (lang === "ar" ? settings?.address : settings?.addressEn) || settings?.address || settings?.addressEn;
+  const pct = settings?.depositPct ?? 20;
+  const tabs = [["all", t("all")], ...laneOrder.filter((l) => orderedGroups(l).length).map((l) => [l, laneLabel(l, lang, "short")])];
+
   return (
     <>
-      {home && (
-        <div className="homehint">
-          <span>🏠 {t("homeServiceHint")}</span>
-          <button className="homehint-back" onClick={() => setMode && setMode("studio")}>{t("backToStudio")}</button>
-        </div>
-      )}
-
-      {marqNames.length > 0 && (
-        <div className="marq" dir="ltr" aria-hidden="true">
-          <div className="marq-in">
-            {[...marqNames, ...marqNames].map((n, i) => (
-              <span key={i}>{n}<i> ✦</i></span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* filter */}
-      <div className="filterbar">
-        <div className="seg2">
-          {[["all", t("all")], ...laneOrder.map((l) => [l, laneLabel(l, lang, "short")])].map(([k, lab]) => (
-            <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>
-              {lab}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {!services.length && (
-        <div className="scard-empty">
-          <span className="big">✨</span>
-          {t("setupMenu")}
-        </div>
-      )}
-
-      {home && services.length > 0 && grps.length === 0 && (
-        <div className="scard-empty"><span className="big">🏠</span>{t("noHomeServices")}</div>
-      )}
-
-      <div id="styles">
-        {laneOrder
-          .filter((L) => (filter === "all" || filter === L) && orderedGroups(L).length)
-          .map((L, li) => {
-          const list = orderedGroups(L);
-          return (
-            <section key={L} className="lane2 rv">
-              <div className="lane2-head">
-                <span className="lane2-num">{String(li + 1).padStart(2, "0")}</span>
-                <h2 className="lane2-title">{laneLabel(L, lang, "full")}</h2>
-                <span className="lane2-line" />
-              </div>
-              <div className="grid2">
-                {list.map((g, gi) => {
-                  const prices = g.opts.map((o) => o.price);
-                  const durs = g.opts.map((o) => o.dur);
-                  const img = g.opts.find((o) => o.img)?.img;
-                  const lo = Math.min(...prices);
-                  const sub =
-                    g.opts.length > 1
-                      ? t("stylesN", { n: g.opts.length })
-                      : Math.min(...durs) === Math.max(...durs)
-                        ? t("aboutHrs", { n: hrs(durs[0]) })
-                        : t("aboutHrsRange", { a: hrs(Math.min(...durs)), b: hrs(Math.max(...durs)) });
-                  return (
-                    <article key={g.group} className="scard" style={{ "--i": gi % 9 }} onClick={() => onPick(g)}>
-                      <div className="scard-img" style={img ? { backgroundImage: `url(${cldImg(img, IMG.thumb)})` } : { background: LANE_GRAD[L] || LANE_GRAD["Slay Studio"] }}>
-                        {!img && (
-                          <>
-                            <span className="scard-flutes" />
-                            <span className="scard-emoji">{LANE_META[L]?.emoji || "✨"}</span>
-                            <span className="scard-mono">{tName(g.group, lang).charAt(0)}</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="scard-body">
-                        <div className="scard-name">{tName(g.group, lang)}</div>
-                        <div className="scard-meta">{sub}</div>
-                        <div className="scard-foot">
-                          {home
-                            ? (() => {
-                                const hp = g.opts.map((o) => +o.homePrice || 0).filter((p) => p > 0);
-                                return hp.length
-                                  ? <div className="price2"><span className="amt">{Math.min(...hp).toLocaleString()}</span> <span className="egp">{t("egp")}</span></div>
-                                  : <div className="price2 home">🏠 {t("homeService")}</div>;
-                              })()
-                            : <div className="price2"><span className="amt">{lo.toLocaleString()}</span> <span className="egp">{t("egp")}</span></div>}
-                          <div className="go2">→</div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {/* clip-in braids shop teaser → /clip-ins (hidden if the owner turns the shop off) */}
-      {settings?.clipins?.enabled && (settings.clipins.types || []).length > 0 && (
-        <section className="colourband clipband rv">
-          <div className="colourband-copy">
-            <h3>{t("clipBandTitle")}</h3>
-            <p>{t("clipBandSub")}</p>
-          </div>
-          <a className="homecta-btn" href="/clip-ins">🎀 {t("clipBandBtn")}</a>
+      {/* how booking works — a real sequence, so it is numbered */}
+      {!home && (
+        <section className="steps4 wrapx" aria-label={t("stepsTitle")}>
+          <h2 className="steps4-title">{t("stepsTitle")}</h2>
+          <ol>
+            <li>{t("step1")}</li>
+            <li>{t("step2")}</li>
+            <li>{t("step3", { pct })}</li>
+            <li>{t("step4")}</li>
+          </ol>
         </section>
       )}
 
-      {/* colour teaser — only when the owner has set colour sets */}
-      {swatches.length > 0 && (
-        <section className="colourband rv">
-          <div className="colourband-copy">
-            <h3>{t("colourTitle")}</h3>
-            <p>{t("colourSub")}</p>
+      <section className="catalog wrapx" id="styles">
+        {home && (
+          <div className="homehint">
+            <span>{t("homeServiceHint")}</span>
+            <button className="textlink" onClick={() => setMode && setMode("studio")}>{t("backToStudio")}</button>
           </div>
-          <div className="swatches2">
-            {swatches.map((c, i) => (
-              <div className="sw2" key={c.id || c.name} style={{ "--i": i }}>
+        )}
+
+        <div className="catalog-head">
+          <h2 className="sec-title">{t("stylesTitle")}</h2>
+          {tabs.length > 2 && (
+            <div className="tabs" role="tablist">
+              {tabs.map(([k, lab]) => (
+                <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>
+                  {lab}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {!services.length && <div className="emptynote">{t("setupMenu")}</div>}
+        {home && services.length > 0 && grps.length === 0 && <div className="emptynote">{t("noHomeServices")}</div>}
+
+        {laneOrder
+          .filter((L) => (filter === "all" || filter === L) && orderedGroups(L).length)
+          .map((L) => {
+            const list = orderedGroups(L);
+            return (
+              <div key={L} className="lane">
+                <h3 className="lane-title">{laneLabel(L, lang, "full")}</h3>
+                <div className="lookgrid">
+                  {list.map((g) => {
+                    const prices = g.opts.map((o) => o.price);
+                    const durs = g.opts.map((o) => o.dur);
+                    const img = g.opts.find((o) => o.img)?.img;
+                    const lo = Math.min(...prices);
+                    const sub =
+                      g.opts.length > 1
+                        ? t("stylesN", { n: g.opts.length })
+                        : Math.min(...durs) === Math.max(...durs)
+                          ? t("aboutHrs", { n: hrs(durs[0]) })
+                          : t("aboutHrsRange", { a: hrs(Math.min(...durs)), b: hrs(Math.max(...durs)) });
+                    const hp = g.opts.map((o) => +o.homePrice || 0).filter((p) => p > 0);
+                    const price = home
+                      ? (hp.length ? t("fromPrice", { n: Math.min(...hp).toLocaleString() }) : t("homeService"))
+                      : t("fromPrice", { n: lo.toLocaleString() });
+                    return (
+                      <button key={g.group} type="button" className="look" onClick={() => onPick(g)}>
+                        <span className="look-img" style={img ? { backgroundImage: `url(${cldImg(img, IMG.card)})` } : { background: LANE_GRAD[L] || LANE_GRAD["Slay Studio"] }}>
+                          {!img && <span className="look-mono">{tName(g.group, lang).charAt(0)}</span>}
+                        </span>
+                        <span className="look-name">{tName(g.group, lang)}</span>
+                        <span className="look-meta"><span className="look-price">{price}</span><span>{sub}</span></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+      </section>
+
+      {/* clip-in braids: the daylight section — replaces the old split entry screen */}
+      {clipOn && !home && (
+        <section className="clipfeat">
+          <div className="wrapx clipfeat-in">
+            <a className="clipfeat-photo" href="/clip-ins" aria-hidden="true" tabIndex={-1}>
+              <img src="/hero-clip.jpg" alt="" width="720" height="1280" loading="lazy" />
+            </a>
+            <div className="clipfeat-copy">
+              <p className="clipfeat-kicker">{t("clipKicker")}</p>
+              <h2 className="sec-title">{t("gateClipTitle")}</h2>
+              <p>{t("gateClipSub")}</p>
+              <a className="cta cta-dark" href="/clip-ins">{t("clipBandBtn")}</a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {swatches.length > 0 && (
+        <section className="shades wrapx">
+          <div>
+            <h2 className="sec-title">{t("colourTitle")}</h2>
+            <p className="sec-sub">{t("colourSub")}</p>
+          </div>
+          <div className="shades-row">
+            {swatches.map((c) => (
+              <div className="shade" key={c.id || c.name}>
                 <i style={c.img ? { backgroundImage: `url(${cldImg(c.img, IMG.swatch)})` } : { background: c.hex || "#888" }} />
                 <span>{c.name}</span>
               </div>
@@ -219,53 +183,50 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
       )}
 
       {sortedReviews.length > 0 && (
-        <div className="testi rv">
-          <div className="lane2-head">
-            <h2 className="lane2-title">{t("reviewsHeading")}</h2>
-            <span className="lane2-line" />
-          </div>
-          <div className="revstrip">
-            {sortedReviews.map((r, ri) => {
+        <section className="loved">
+          <div className="wrapx"><h2 className="sec-title">{t("reviewsHeading")}</h2></div>
+          <div className="loved-strip">
+            {sortedReviews.map((r) => {
               const rate = Math.max(1, Math.min(5, r.rating || 5));
               return (
-                <div key={r.id} className="revcard" style={{ "--i": ri % 6 }}>
-                  <div className="rev-stars">
-                    <span className="on">{"★".repeat(rate)}</span><span className="dim">{"★".repeat(5 - rate)}</span>
-                  </div>
+                <figure key={r.id} className={"lovecard" + (r.img ? " shot" : "")}>
                   {r.img
-                    ? <img src={cldImg(r.img, IMG.review)} alt="client review" loading="lazy" />
-                    : (r.text ? <div className="rev-text">“{r.text}” <span className="rev-name">— {r.name}</span></div> : null)}
-                </div>
+                    ? <img src={cldImg(r.img, IMG.review)} alt={t("reviewsHeading")} loading="lazy" />
+                    : (
+                      <>
+                        <span className="rate" aria-label={rate + "/5"}>{"★".repeat(rate)}</span>
+                        {r.text ? <blockquote>{r.text}</blockquote> : null}
+                        <figcaption>{r.name}</figcaption>
+                      </>
+                    )}
+                </figure>
               );
             })}
           </div>
-        </div>
-      )}
-
-      {setMode && !home && (
-        <section className="homecta rv">
-          <div className="homecta-copy">
-            <h3>{t("homeCtaTitle")}</h3>
-            <p>{t("homeCtaSub")}</p>
-          </div>
-          <button className="homecta-btn" onClick={goHomeService}>🏠 {t("homeCtaBtn")}</button>
         </section>
       )}
 
-      {(settings?.address || settings?.addressEn || settings?.mapsUrl) && (
-        <section className="findus rv">
-          <div className="lane2-head">
-            <h2 className="lane2-title">{t("findUs")}</h2>
-            <span className="lane2-line" />
-          </div>
-          <div className="findus-body">
-            <p className="findus-addr">📍 {(lang === "ar" ? settings.address : settings.addressEn) || settings.address || settings.addressEn}</p>
+      <section className="visit wrapx">
+        {(addr || settings?.mapsUrl) && (
+          <div className="visit-card">
+            <h2 className="sec-title">{t("visitTitle")}</h2>
+            {addr && <p className="visit-addr">{addr}</p>}
+            {settings?.openTime && settings?.closeTime && (
+              <p className="visit-hours">{t("openHours", { a: fmtTime(settings.openTime, lang), b: fmtTime(settings.closeTime, lang) })}</p>
+            )}
             {settings?.mapsUrl && (
-              <a className="findus-btn" href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">{t("getDirections")}</a>
+              <a className="cta cta-ghost" href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">{t("getDirections")}</a>
             )}
           </div>
-        </section>
-      )}
+        )}
+        {setMode && !home && (
+          <div className="visit-card alt">
+            <h2 className="sec-title">{t("homeCtaTitle")}</h2>
+            <p className="visit-addr">{t("homeCtaSub")}</p>
+            <button className="cta cta-ghost" onClick={goHomeService}>{t("homeCtaBtn")}</button>
+          </div>
+        )}
+      </section>
     </>
   );
 }

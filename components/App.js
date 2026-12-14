@@ -5,14 +5,23 @@ import { firstWorkingDay } from "@/lib/util";
 import { track } from "@/lib/analytics";
 import { useLang, tName } from "@/lib/i18n";
 import Hero from "./Hero";
-import SplitGate from "./SplitGate";
 import TopBar from "./TopBar";
 import Home from "./Home";
 import Booking from "./Booking";
 import Confirm from "./Confirm";
 
-function SiteNav({ onBook }) {
-  const { lang, setLang, t } = useLang();
+function LangToggle() {
+  const { lang, setLang } = useLang();
+  return (
+    <div className="langtoggle">
+      <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>ع</button>
+      <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
+    </div>
+  );
+}
+
+function SiteNav({ onBook, clipOn }) {
+  const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -21,21 +30,18 @@ function SiteNav({ onBook }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <nav className={"snav" + (scrolled ? " scrolled" : "")}>
-      <div className="snav-in">
-        <a className="snav-brand" href="/" style={{ textDecoration: "none" }}>
-          <img className="snav-logo" src="/logo-s.png" alt="Slay Studio logo" />
-          Slay Studio<span className="dot">.</span>
+    <nav className={"nav" + (scrolled ? " scrolled" : "")}>
+      <div className="nav-in">
+        <a className="brand" href="/">
+          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
         </a>
-        <div className="snav-sp" />
-        <div className="langtoggle">
-          <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>ع</button>
-          <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
+        <div className="nav-links">
+          {clipOn && <a href="/clip-ins">{t("navClipLink")}</a>}
+          <a href="/prices">{t("navPrices")}</a>
+          <a href="/faq">{t("navFaq")}</a>
         </div>
-        <a className="snav-clip" href="/clip-ins">
-          🎀 <span className="nc-lg">{t("navClip")}</span><span className="nc-sm">{t("navClipShort")}</span>
-        </a>
-        <button className="snav-book" onClick={onBook}>{t("ctaBook")}</button>
+        <LangToggle />
+        <button className="cta cta-sm" onClick={onBook}>{t("ctaBookShort")}</button>
       </div>
     </nav>
   );
@@ -44,10 +50,7 @@ function SiteNav({ onBook }) {
 export default function App({ seoFooter = null }) {
   const { lang, t } = useLang();
   const [ready, setReady] = useState(false);
-  // Land on the standalone split gate (clip-ins vs studio); it needs no data
-  // so ad traffic sees it instantly. Falls back to "home" if the clip-ins
-  // shop is turned off in settings.
-  const [view, setView] = useState("gate");
+  const [view, setView] = useState("home");
   const [services, setServices] = useState([]);
   const [settings, setSettings] = useState(null);
   const [sel, setSel] = useState({});
@@ -60,8 +63,6 @@ export default function App({ seoFooter = null }) {
       const s = await store.getSettings();
       setSettings(s);
       setReady(true);
-      const gateOk = s?.clipins?.enabled && (s.clipins.types || []).length > 0;
-      if (!gateOk) setView((v) => (v === "gate" ? "home" : v));
     })();
   }, []);
 
@@ -92,58 +93,55 @@ export default function App({ seoFooter = null }) {
   // content below it swaps (skeleton → real styles).
   const loading = !ready || !settings;
 
+  const clipOn = !!(settings?.clipins?.enabled && (settings.clipins.types || []).length > 0);
+
   return (
     <div className="site">
-      {view === "home" && <SiteNav onBook={scrollToStyles} />}
+      {view === "home" && <SiteNav onBook={scrollToStyles} clipOn={clipOn} />}
       {view === "book" && <TopBar title={sel.family ? tName(sel.family.group, lang) : ""} onBack={() => setView("home")} />}
       {view === "confirm" && <TopBar onBack={() => setView("home")} />}
 
-      <div className="shell">
-        {view === "gate" && (
-          <>
-            <SplitGate onStudio={() => setView("home")} />
-            {/* keep the server-rendered footer (links + JSON-LD) in the
-                initial HTML for crawlers; it sits below the full-height gate */}
-            {seoFooter}
-          </>
-        )}
-
-        {view === "home" && (
-          <>
-            <Hero onBook={scrollToStyles} depositPct={settings?.depositPct} />
-            {loading ? (
-              <div className="skelgrid" key="skel" aria-hidden="true">
-                {Array.from({ length: 6 }).map((_, i) => <div key={i} className="scard-skel" style={{ "--i": i }} />)}
-              </div>
-            ) : (
-              <div className="viewfade" key="home">
-                <Home services={services} settings={settings} onPick={goBook} mode={mode} setMode={setMode} />
-              </div>
-            )}
-            {seoFooter}
-          </>
-        )}
-
-        {view === "book" && (
-          <div className="viewfade" key="book">
-            <Booking
-              sel={sel}
-              setSel={setSel}
-              settings={settings}
-              onBack={() => setView("home")}
-              onBooked={onBooked}
-            />
+      {view === "home" && (
+        <main className="home">
+          <div className="wrapx">
+            <Hero onBook={scrollToStyles} depositPct={settings?.depositPct} clipOn={clipOn} />
           </div>
-        )}
-
-        {view === "confirm" && (
-          <div className="viewfade" key="confirm">
-            <div className="formcol">
-              <Confirm booking={sel.booking} settings={settings} onHome={() => setView("home")} />
+          {loading ? (
+            <div className="wrapx">
+              <div className="lookgrid skel" key="skel" aria-hidden="true">
+                {Array.from({ length: 8 }).map((_, i) => <div key={i} className="skelcard" />)}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          ) : (
+            <Home services={services} settings={settings} onPick={goBook} mode={mode} setMode={setMode} clipOn={clipOn} />
+          )}
+          <div className="wrapx">{seoFooter}</div>
+        </main>
+      )}
+
+      {view !== "home" && (
+        <div className="shell">
+          {view === "book" && (
+            <div className="viewfade" key="book">
+              <Booking
+                sel={sel}
+                setSel={setSel}
+                settings={settings}
+                onBack={() => setView("home")}
+                onBooked={onBooked}
+              />
+            </div>
+          )}
+
+          {view === "confirm" && (
+            <div className="viewfade" key="confirm">
+              <div className="formcol">
+                <Confirm booking={sel.booking} settings={settings} onHome={() => setView("home")} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

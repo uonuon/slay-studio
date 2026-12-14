@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./site.css";
 import { LangProvider } from "@/lib/i18n";
 import Analytics from "@/components/Analytics";
 
@@ -54,7 +55,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0F0B12",
+  themeColor: "#120A14",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

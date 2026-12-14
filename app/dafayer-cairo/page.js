@@ -76,7 +76,7 @@ export default async function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <div className="shell guide" lang="ar" dir="rtl">
         <header className="gnav">
-          <a className="gnav-brand" href="/"><img src="/logo-s.png" alt="لوجو سلاي ستوديو" />سلاي ستوديو</a>
+          <a className="gnav-brand" href="/"><img src="/logo-slay-light.png" alt="سلاي ستوديو" /></a>
           <a className="findus-btn" href="/">احجزي ضفايرك أونلاين ←</a>
         </header>
 
@@ -150,7 +150,7 @@ export default async function Page() {
         </div>
 
         <footer className="sfoot">
-          <img className="sfoot-logo" src="/logo-s.png" alt="سلاي ستوديو" />
+          <img className="sfoot-logo" src="/logo-slay-light.png" alt="سلاي ستوديو" />
           <div>سلاي ستوديو · <b>@slaystudioforbraids</b> · {settings.address || "التجمع الخامس، القاهرة الجديدة"}</div>
         </footer>
       </div>
