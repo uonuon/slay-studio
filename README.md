@@ -34,3 +34,20 @@ public/      icons, og-image, manifest
 ## Configuration
 Studio details (services, prices, hours, WhatsApp, Instapay, rent) live in
 `lib/config.js` as defaults, and are editable at runtime from the dashboard **Setup** tab.
+
+## Google Calendar sync
+Every booking is mirrored into the studio's Google Calendar (⏳ deposit pending,
+✅ confirmed, ✔️ done; cancelled bookings are removed). Code: `app/api/calendar-sync`,
+`lib/gcal-server.js`, `lib/calsync.js`. The dashboard also re-syncs upcoming bookings
+once per login, so the calendar catches up if a sync ever failed.
+
+Set two environment variables in **Vercel → Settings → Environment Variables** (Production),
+then redeploy:
+
+| Name | Value |
+| --- | --- |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | the whole service-account key file (JSON), pasted as one value |
+| `GCAL_CALENDAR_ID` | the calendar's ID (her Gmail address for her main calendar) |
+
+The calendar must be shared with the service account's email with
+**"Make changes to events"**. Until both variables are set the sync quietly does nothing.
