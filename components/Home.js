@@ -126,7 +126,7 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
                       g.opts.length > 1
                         ? t("stylesN", { n: g.opts.length })
                         : Math.min(...durs) === Math.max(...durs)
-                          ? t("aboutHrs", { n: hrs(durs[0]) })
+                          ? (durs[0] < 60 ? t("aboutMin", { n: durs[0] }) : t("aboutHrs", { n: hrs(durs[0]) }))
                           : t("aboutHrsRange", { a: hrs(Math.min(...durs)), b: hrs(Math.max(...durs)) });
                     const hp = g.opts.map((o) => +o.homePrice || 0).filter((p) => p > 0);
                     const price = home

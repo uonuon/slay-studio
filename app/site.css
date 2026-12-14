@@ -261,3 +261,15 @@ body:has(.site){background:#120A14;}
 .site .sfoot-logo{height:70px;opacity:1;}
 .site .cliphead h1,.site .clipshop h1{font-family:var(--serif);font-weight:400;}
 @media(max-width:900px){.nav.scrolled .nav-links{display:none;}}
+
+/* polish pass after viewing the live preview */
+.brand img{height:56px;}
+.nav-in{padding-block:10px;}
+.lovecard.shot{width:auto;height:min(60vh,400px);background:var(--plum);}
+.lovecard.shot img{height:100%;width:auto;max-width:82vw;object-fit:cover;object-position:top;}
+.site .steps{margin:0 0 18px;justify-content:flex-start;}
+.site .steps .s{font-size:12.5px;letter-spacing:0;text-transform:none;}
+.site .eyebrow2{letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:400;color:var(--blush);}
+.site .eyebrow2::before{display:none;}
+.site .dchip .dw{letter-spacing:0;text-transform:none;font-size:11.5px;}
+@media(max-width:560px){.brand img{height:46px;}}
