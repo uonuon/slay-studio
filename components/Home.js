@@ -10,11 +10,7 @@ import { useLang, laneLabel, tName, fmtTime } from "@/lib/i18n";
 // so non-JS crawlers see it too — one HairSalon entity, no duplicates.)
 
 // dark placeholder gradient per lane (used until a style photo is uploaded)
-const LANE_GRAD = {
-  "Slay Studio": "linear-gradient(150deg,#3A1F42,#22132B)",
-  "Little Slays": "linear-gradient(150deg,#4A1B3C,#2A1226)",
-  "Signature": "linear-gradient(150deg,#3C1530,#1E0F1E)",
-};
+const LANE_GRAD = { "Slay Studio": "#CDBBFF", "Little Slays": "#FFDDE9", "Signature": "#FF2E88" };
 
 export default function Home({ services, settings, onPick, mode = "studio", setMode, clipOn = false }) {
   const { lang, t } = useLang();
@@ -136,9 +132,10 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
                       <button key={g.group} type="button" className="look" onClick={() => onPick(g)}>
                         <span className="look-img" style={img ? { backgroundImage: `url(${cldImg(img, IMG.card)})` } : { background: LANE_GRAD[L] || LANE_GRAD["Slay Studio"] }}>
                           {!img && <span className="look-mono">{tName(g.group, lang).charAt(0)}</span>}
+                          <span className="sticker look-price">{price}</span>
                         </span>
                         <span className="look-name">{tName(g.group, lang)}</span>
-                        <span className="look-meta"><span className="look-price">{price}</span><span>{sub}</span></span>
+                        <span className="look-meta">{sub}</span>
                       </button>
                     );
                   })}
@@ -152,7 +149,7 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
       {clipOn && !home && (
         <section className="clipfeat">
           <div className="wrapx clipfeat-in">
-            <a className="clipfeat-photo" href="/clip-ins" aria-hidden="true" tabIndex={-1}>
+            <a className="clipfeat-photo" href="/clip-ins" aria-label={t("clipBandBtn")}>
               <img src="/hero-clip.jpg" alt="" width="720" height="1280" loading="lazy" />
             </a>
             <div className="clipfeat-copy">

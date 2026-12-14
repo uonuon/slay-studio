@@ -7,7 +7,7 @@ export default function PageShell({ data, children }) {
     <div className="site">
       <div className="shell guide">
         <header className="gnav">
-          <a className="gnav-brand" href="/"><img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" /></a>
+          <a className="gnav-brand" href="/"><img src="/logo-slay-ink.png" alt="Slay Studio" width="719" height="542" /></a>
           <a className="findus-btn" href="/">Book online · احجزي</a>
         </header>
         {children}

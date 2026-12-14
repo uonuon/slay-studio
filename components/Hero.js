@@ -1,22 +1,20 @@
 "use client";
 import { useLang } from "@/lib/i18n";
-import Braid from "./Braid";
 
-// Home hero: the headline, the studio's own neon-wall portrait, and the
-// signature braid hanging over the photo's edge (it weaves in once on load).
+// Home hero: heavy headline on paper + a photo collage. The small pill photo
+// is the way into the clip-in shop; the spinning seal books.
 export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const seal = (t("sealText") + " ").repeat(lang === "ar" ? 2 : 3);
   return (
     <header className="hero">
       <div className="hero-copy">
-        <h1 className="hero-title">
-          <span>{t("heroTitleA")}</span>
-          <span>{t("heroTitleB")}</span>
-        </h1>
+        <p className="hero-place">{t("heroPlace")}</p>
+        <h1 className="hero-title">{t("heroTitleA")} {t("heroTitleB")}</h1>
         <p className="hero-lede">{t("heroLede")}</p>
         <div className="hero-actions">
           <button className="cta" onClick={onBook}>{t("ctaBook")}</button>
-          {clipOn && <a className="textlink" href="/clip-ins">{t("heroClip")}</a>}
+          {clipOn && <a className="cta cta-ghost" href="/clip-ins">{t("navClipLink")}</a>}
         </div>
         <p className="hero-note">
           <span className="rate" aria-hidden="true">★★★★★</span>
@@ -25,11 +23,23 @@ export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
         </p>
       </div>
 
-      <div className="hero-art">
-        <div className="hero-photo">
+      <div className="collage">
+        <figure className="tile tile-main">
           <img src="/hero-braids.jpg" alt={t("heroAlt")} width="944" height="1118" fetchPriority="high" />
-        </div>
-        <Braid className="hero-braid" />
+        </figure>
+        {clipOn && (
+          <a className="tile tile-clip" href="/clip-ins">
+            <img src="/hero-clip.jpg" alt="" width="720" height="1280" />
+            <span className="sticker">{t("navClipLink")}</span>
+          </a>
+        )}
+        <button className="seal" onClick={onBook} aria-label={t("ctaBook")}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="sealpath" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
+            <text><textPath href="#sealpath" startOffset="0">{seal}</textPath></text>
+          </svg>
+          <span className="seal-mid">{t("ctaBookShort")}</span>
+        </button>
       </div>
     </header>
   );

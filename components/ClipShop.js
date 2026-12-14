@@ -27,7 +27,7 @@ function ClipNav({ onOrder }) {
     <nav className="nav scrolled">
       <div className="nav-in">
         <a className="brand" href="/">
-          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
+          <img src="/logo-slay-ink.png" alt="Slay Studio" width="719" height="542" />
         </a>
         <div className="nav-links">
           <a href="/">{t("ctaBook")}</a>
@@ -192,7 +192,10 @@ export default function ClipShop() {
   const showTotal = (+type?.price || 0) > 0;
 
   const order = () => {
-    if (!type) return toast(t("clipPickType"));
+    if (!type) {
+      if (typeof document !== "undefined") document.querySelector(".clip-step")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return toast(t("clipPickType"));
+    }
     if (colors.length && !color) return toast(t("clipPickColor"));
     const msg = t("waClip", {
       type: biName(type, lang),
