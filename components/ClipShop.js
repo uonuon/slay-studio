@@ -24,21 +24,19 @@ const TYPE_GRADS = [
 function ClipNav({ onOrder }) {
   const { lang, setLang, t } = useLang();
   return (
-    <nav className="snav">
-      <div className="snav-in">
-        <a className="snav-brand" href="/" style={{ textDecoration: "none" }}>
-          <img className="snav-logo" src="/logo-s.png" alt="Slay Studio logo" />
-          Slay Studio<span className="dot">.</span>
+    <nav className="nav scrolled">
+      <div className="nav-in">
+        <a className="brand" href="/">
+          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
         </a>
-        <div className="snav-sp" />
+        <div className="nav-links">
+          <a href="/">{t("ctaBook")}</a>
+        </div>
         <div className="langtoggle">
           <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>ع</button>
           <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
         </div>
-        <a className="snav-clip" href="/">
-          ✨ <span className="nc-lg">{t("ctaBook")}</span><span className="nc-sm">{t("navBookShort")}</span>
-        </a>
-        <button className="snav-book" onClick={onOrder}>{t("clipOrderWa")}</button>
+        <button className="cta cta-sm" onClick={onOrder}>{t("clipOrderWa")}</button>
       </div>
     </nav>
   );
@@ -321,7 +319,7 @@ export default function ClipShop() {
         )}
 
         <footer className="sfoot">
-          <img className="sfoot-logo" src="/logo-s.png" alt="" />
+          <img className="sfoot-logo" src="/logo-slay-light.png" alt="" />
           Slay Studio · <b>@slaystudioforbraids</b> · {t("locLine")}
         </footer>
       </div>

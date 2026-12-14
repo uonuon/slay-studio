@@ -1,35 +1,36 @@
 "use client";
 import { useLang } from "@/lib/i18n";
+import Braid from "./Braid";
 
-// Editorial light hero for the home screen. The curated braids photo fills the
-// arch (kept stable — not swapped for owner style thumbnails).
-export default function Hero({ onBook, depositPct = 20 }) {
+// Home hero: the headline, the studio's own neon-wall portrait, and the
+// signature braid hanging over the photo's edge (it weaves in once on load).
+export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
   const { t } = useLang();
-
   return (
-    <div className="hero2">
-      <div className="hero2-copy">
-        <div className="eyebrow2">{t("heroEyebrow")}</div>
-        <h1 className="h1">
-          {t("heroL1")} <em>{t("heroEm")}</em><br />{t("heroL2")}
+    <header className="hero">
+      <div className="hero-copy">
+        <h1 className="hero-title">
+          <span>{t("heroTitleA")}</span>
+          <span>{t("heroTitleB")}</span>
         </h1>
-        <p className="lede2">{t("heroLede")}</p>
-        <div className="cta-row">
-          <button className="btn2 btn2-primary" onClick={onBook}>{t("ctaBook")} →</button>
-          <button className="btn2 btn2-ghost" onClick={onBook}>{t("ctaBrowse")}</button>
+        <p className="hero-lede">{t("heroLede")}</p>
+        <div className="hero-actions">
+          <button className="cta" onClick={onBook}>{t("ctaBook")}</button>
+          {clipOn && <a className="textlink" href="/clip-ins">{t("heroClip")}</a>}
         </div>
-        <div className="trust2">
-          <span className="chip2"><span className="t2-stars">★★★★★</span> <b>4.9</b></span>
-          <span className="chip2">{t("chipHealthy")}</span>
-          <span className="chip2">{t("chipDeposit", { pct: depositPct })}</span>
-        </div>
+        <p className="hero-note">
+          <span className="rate" aria-hidden="true">★★★★★</span>
+          <span>{t("factRating")}</span>
+          <span>{t("factDeposit", { pct: depositPct })}</span>
+        </p>
       </div>
 
-      <div className="arch-wrap">
-        <div className="arch">
-          <div className="arch-photo" style={{ backgroundImage: "url(/hero-braids.jpg)" }} />
+      <div className="hero-art">
+        <div className="hero-photo">
+          <img src="/hero-braids.jpg" alt={t("heroAlt")} width="944" height="1118" fetchPriority="high" />
         </div>
+        <Braid className="hero-braid" />
       </div>
-    </div>
+    </header>
   );
 }

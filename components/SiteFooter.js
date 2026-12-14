@@ -92,8 +92,7 @@ export default function SiteFooter({ services = [], reviews = [], settings = {} 
       <div className="bigfoot-grid">
         <div>
           <div className="bf-brand">
-            <img src="/logo-s.png" alt="Slay Studio logo" />
-            Slay Studio
+            <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
           </div>
           <p lang="en" dir="ltr">
             Healthy braids, booked online — Fifth Settlement, New Cairo.
