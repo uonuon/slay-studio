@@ -6,7 +6,7 @@
 //    arbitrary events into the calendar.
 import { NextResponse } from "next/server";
 import { FIREBASE_CONFIG, ADMIN_EMAIL } from "@/lib/config";
-import { calendarConfigured, insertEvent, upsertEvent, deleteEvent } from "@/lib/gcal-server";
+import { calendarConfigured, insertEvent, upsertEvent, deleteEvent, syncSchedule } from "@/lib/gcal-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +47,12 @@ export async function POST(req) {
   const owner = await isOwner(body.idToken);
 
   const results = [];
+  let schedule;
+  if (owner && body.schedule && typeof body.schedule === "object") {
+    const today = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10); // Cairo date
+    try { schedule = await syncSchedule(body.schedule, today); }
+    catch (e) { console.error("calendar-sync schedule", e.message); schedule = "error"; }
+  }
   for (const b of list) {
     try {
       if (owner) {
@@ -61,5 +67,5 @@ export async function POST(req) {
       results.push("error");
     }
   }
-  return NextResponse.json({ ok: true, results });
+  return NextResponse.json({ ok: true, results, schedule });
 }

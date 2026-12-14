@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { USE_FB } from "@/lib/firebase";
 import { LANES } from "@/lib/config";
 import { store } from "@/lib/store";
-import { syncCalendar } from "@/lib/calsync";
+import { syncCalendar, syncSchedule } from "@/lib/calsync";
 import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
@@ -48,7 +48,9 @@ export default function Dashboard({ services, settings, setServices, setSettings
       // the calendar catches up on anything a failed sync missed.
       if (USE_FB && !sessionStorage.getItem("ss_calsync")) {
         sessionStorage.setItem("ss_calsync", "1");
-        syncCalendar(all.filter((b) => b.date >= todayStr()));
+        // every booking that isn't finished (any date), plus upcoming ones of any status
+        syncCalendar(all.filter((b) => b.status === "pending" || b.status === "confirmed" || b.date >= todayStr()));
+        syncSchedule(settings, true);
       }
     })();
     return () => unsub();
