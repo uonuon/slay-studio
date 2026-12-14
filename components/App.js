@@ -33,7 +33,7 @@ function SiteNav({ onBook, clipOn }) {
     <nav className={"nav" + (scrolled ? " scrolled" : "")}>
       <div className="nav-in">
         <a className="brand" href="/">
-          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
+          <img src="/logo-slay-ink.png" alt="Slay Studio" width="719" height="542" />
         </a>
         <div className="nav-links">
           {clipOn && <a href="/clip-ins">{t("navClipLink")}</a>}

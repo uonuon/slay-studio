@@ -76,7 +76,7 @@ export default async function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <div className="shell guide" lang="ar" dir="rtl">
         <header className="gnav">
-          <a className="gnav-brand" href="/"><img src="/logo-slay-light.png" alt="سلاي ستوديو" /></a>
+          <a className="gnav-brand" href="/"><img src="/logo-slay-ink.png" alt="سلاي ستوديو" /></a>
           <a className="findus-btn" href="/">احجزي ضفايرك أونلاين ←</a>
         </header>
 
