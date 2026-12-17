@@ -1,9 +1,8 @@
 "use client";
 import { useLang } from "@/lib/i18n";
-import Braid from "./Braid";
 
 // Home hero: the headline, the studio's own neon-wall portrait, and the
-// signature braid hanging over the photo's edge (it weaves in once on load).
+// studio's own photo.
 export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
   const { t } = useLang();
   return (
@@ -29,7 +28,6 @@ export default function Hero({ onBook, depositPct = 20, clipOn = false }) {
         <div className="hero-photo">
           <img src="/hero-braids.jpg" alt={t("heroAlt")} width="944" height="1118" fetchPriority="high" />
         </div>
-        <Braid className="hero-braid" />
       </div>
     </header>
   );

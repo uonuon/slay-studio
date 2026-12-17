@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=El+Messiri:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap');
 
 /* ════════════════════════════════════════════════════════════════════
    SLAY STUDIO — customer site, December 2026 redesign.
@@ -273,3 +273,34 @@ body:has(.site){background:#120A14;}
 .site .eyebrow2::before{display:none;}
 .site .dchip .dw{letter-spacing:0;text-transform:none;font-size:11.5px;}
 @media(max-width:560px){.brand img{height:46px;}}
+
+/* ════ Readability pass (Dec 17): one clear typeface everywhere, stronger contrast, no braid ════ */
+.site,[dir="rtl"] .site{--serif:'Alexandria',system-ui,sans-serif;--sans:'Alexandria',system-ui,sans-serif;
+  --ink-soft:#EADDE4;--muted:#C9B8C3;--faint:#A08F9B;font-size:16px;}
+.site .brand,.site .bf-brand,.site .gnav-brand,.site .tb-title,.steps4 li::before,.clipfeat .clipfeat-kicker{font-family:var(--sans);font-style:normal;}
+.hero{padding-bottom:clamp(56px,7vw,96px);}
+.hero-title,[dir="rtl"] .hero-title{font-family:var(--sans);font-weight:700;font-size:clamp(38px,5.4vw,76px);line-height:1.08;letter-spacing:-.02em;}
+[dir="rtl"] .hero-title{line-height:1.3;letter-spacing:0;}
+.hero-title span + span,[dir="rtl"] .hero-title span + span{font-style:normal;padding-inline-start:0;color:var(--pink-2);}
+.hero-title span{white-space:normal;}
+.hero-lede{font-weight:400;color:var(--ink-soft);}
+.hero-note{font-size:14px;color:var(--ink-soft);}
+.site .sec-title,[dir="rtl"] .site .sec-title{font-weight:700;letter-spacing:-.015em;line-height:1.15;font-size:clamp(26px,3vw,40px);}
+[dir="rtl"] .site .sec-title{letter-spacing:0;line-height:1.35;}
+.site .steps4-title,[dir="rtl"] .site .steps4-title{font-style:normal;font-weight:600;}
+.steps4 li{font-size:15.5px;color:var(--ink);}
+.steps4 li::before{font-weight:700;font-size:22px;}
+.site .lane-title{font-size:15px;font-weight:600;}
+.look-name{font-weight:600;font-size:16.5px;}
+.look-meta{font-size:14px;color:var(--muted);}
+.look-price{color:var(--pink-2);font-weight:500;}
+.nav-links a{font-size:15px;color:var(--ink);}
+.site .clipfeat .sec-title{font-weight:700;}
+.clipfeat .clipfeat-kicker{font-weight:600;font-size:15px;}
+.site .book-name,[dir="rtl"] .site .book-name{font-weight:700;letter-spacing:-.02em;line-height:1.1;font-size:clamp(28px,3.6vw,46px);}
+[dir="rtl"] .site .book-name{letter-spacing:0;line-height:1.35;}
+.site .guide h1,.site .guide h2,.site h2{font-weight:700;}
+.site label{font-size:14px;color:var(--ink-soft);}
+.visit-addr{color:var(--ink);} .visit-hours{color:var(--ink-soft);}
+.site .bigfoot a{color:var(--ink);} .site .bf-bottom{color:var(--muted);}
+@media(max-width:560px){.look-meta{font-size:13px;}}
