@@ -14,6 +14,19 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
   const group = sel.family; // category object: { group, lane, opts: [{...service, variant}] }
   const groupImg = group.opts.find((o) => o.img)?.img;
   const [service, setService] = useState(sel.service || null);
+  // Optional first question (owner sets a "type" on each style in the dashboard,
+  // e.g. Party package → Big braids / Small braids with extensions). Shown only
+  // when a category has two or more different types.
+  const kinds = [...new Set(group.opts.map((o) => (o.kind || "").trim()).filter(Boolean))];
+  const hasKinds = kinds.length > 1;
+  const [kind, setKind] = useState(sel.service?.kind || null);
+  const sizeOpts = hasKinds ? group.opts.filter((o) => (o.kind || "").trim() === kind) : group.opts;
+  const pickKind = (k) => {
+    setKind(k);
+    const list = group.opts.filter((o) => (o.kind || "").trim() === k);
+    const next = list.length === 1 ? list[0] : null;   // one package of that type → pick it straight away
+    setService(next); setSel((x) => ({ ...x, service: next }));
+  };
   const [date, setDate] = useState(sel.date || todayStr());
   const [starts, setStarts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -154,11 +167,29 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
           </div>
         </div>
 
-      {group.opts.length > 1 && (
+      {hasKinds && (
+        <div className="card">
+          <label>{t("chooseKind")}</label>
+          <div className="chips">
+            {kinds.map((k) => {
+              const ps = group.opts.filter((o) => (o.kind || "").trim() === k).map((o) => (home ? +o.homePrice || 0 : o.price)).filter((p) => p > 0);
+              return (
+                <div key={k} className={"chip" + (kind === k ? " on" : "")} tabIndex={0} role="button"
+                  onClick={() => pickKind(k)} onKeyDown={(e) => e.key === "Enter" && pickKind(k)}>
+                  <div className="cs">{k}</div>
+                  {ps.length > 0 && <div className="cp">{t("fromN", { n: Math.min(...ps).toLocaleString() })}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {sizeOpts.length > 1 && (
         <div className="card">
           <label>{t("chooseSize")}</label>
           <div className="chips">
-            {group.opts.map((o) => (
+            {sizeOpts.map((o) => (
               <div
                 key={o.id}
                 className={"chip" + (service && service.id === o.id ? " on" : "")}
@@ -187,7 +218,7 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
       )}
 
       {!service ? (
-        <div className="empty">{t("pickSizeFirst")}</div>
+        <div className="empty">{hasKinds && !kind ? t("pickKindFirst") : t("pickSizeFirst")}</div>
       ) : home ? (
         <>
           <div className="card glass">

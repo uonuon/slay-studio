@@ -926,6 +926,7 @@ function ServiceRow({ s, setServices, settings }) {
   const [lane, setLane] = useState(s.lane || "Slay Studio");
   const [group, setGroup] = useState(groupKey(s));
   const [name, setName] = useState(s.name);
+  const [kind, setKind] = useState(s.kind || "");
   const [price, setPrice] = useState(s.price);
   const [dur, setDur] = useState(s.dur);
   const [colorSet, setColorSet] = useState(s.colorSet || "");
@@ -940,7 +941,7 @@ function ServiceRow({ s, setServices, settings }) {
   const save = async () => {
     const origGroup = groupKey(s);
     const description = desc.trim();
-    await store.saveService({ ...s, lane, group: group.trim(), name: name.trim(), price: +price, dur: +dur, colorSet, description, homeOk, homePrice: +homePrice || 0, noExtPrice: +noExtPrice || 0, homeNoExtPrice: +homeNoExtPrice || 0 });
+    await store.saveService({ ...s, lane, group: group.trim(), kind: kind.trim(), name: name.trim(), price: +price, dur: +dur, colorSet, description, homeOk, homePrice: +homePrice || 0, noExtPrice: +noExtPrice || 0, homeNoExtPrice: +homeNoExtPrice || 0 });
     // a style's section, color set + description apply to all its size variants together
     const all = await store.getServices();
     for (const x of all) {
@@ -970,7 +971,7 @@ function ServiceRow({ s, setServices, settings }) {
           : <div className="thumb" style={{ background: "var(--card-2)", width: 46, height: 46, flex: "0 0 46px", fontSize: 19 }}>📷</div>}
         <div className="erow-info">
           <div className="erow-name">{tName(s.name, lang)}</div>
-          <div className="erow-sub">{tName(groupKey(s), lang)} · {s.price.toLocaleString()} {t("egp")} · {s.dur}m</div>
+          <div className="erow-sub">{tName(groupKey(s), lang)}{s.kind ? " › " + s.kind : ""} · {s.price.toLocaleString()} {t("egp")} · {s.dur}m</div>
         </div>
         <span className="erow-caret">{open ? "⌄" : "›"}</span>
       </div>
@@ -987,6 +988,9 @@ function ServiceRow({ s, setServices, settings }) {
           </select>
           <label style={{ marginTop: 10, display: "block" }}>{t("category")}</label>
           <input value={group} onChange={(e) => setGroup(e.target.value)} />
+          <label style={{ marginTop: 10, display: "block" }}>{t("kindLabel")}</label>
+          <input value={kind} onChange={(e) => setKind(e.target.value)} placeholder={t("kindPh")} />
+          <small className="note" style={{ display: "block", textAlign: "start" }}>{t("kindHint")}</small>
           <label style={{ marginTop: 10, display: "block" }}>{t("styleName")}</label>
           <input value={name} onChange={(e) => setName(e.target.value)} />
           <label style={{ marginTop: 10, display: "block" }}>{t("styleDesc")}</label>
@@ -1039,7 +1043,9 @@ function AddService({ services, setServices, settings, onDone }) {
   const [noExtPrice, setNoExtPrice] = useState("");
   const [homeNoExtPrice, setHomeNoExtPrice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("");
   const existing = [...new Set(services.map(groupKey))];
+  const existingKinds = [...new Set(services.filter((x) => groupKey(x) === group.trim()).map((x) => (x.kind || "").trim()).filter(Boolean))];
 
   const onPhoto = async (e) => {
     const file = e.target.files?.[0]; e.target.value = "";
@@ -1049,9 +1055,9 @@ function AddService({ services, setServices, settings, onDone }) {
   };
   const add = async () => {
     if (!group.trim() || !name.trim() || !price) return toast(t("catNamePrice"));
-    await store.addService({ id: uid(), lane, group: group.trim(), name: name.trim(), price: +price, dur: +dur || 120, img, colorSet, description: desc.trim(), homeOk, homePrice: +homePrice || 0, noExtPrice: +noExtPrice || 0, homeNoExtPrice: +homeNoExtPrice || 0 });
+    await store.addService({ id: uid(), lane, group: group.trim(), kind: kind.trim(), name: name.trim(), price: +price, dur: +dur || 120, img, colorSet, description: desc.trim(), homeOk, homePrice: +homePrice || 0, noExtPrice: +noExtPrice || 0, homeNoExtPrice: +homeNoExtPrice || 0 });
     setServices(await store.getServices());
-    setGroup(""); setName(""); setPrice(""); setDur(""); setImg(""); setColorSet(""); setDesc(""); setHomeOk(false); setHomePrice(""); setNoExtPrice(""); setHomeNoExtPrice("");
+    setGroup(""); setKind(""); setName(""); setPrice(""); setDur(""); setImg(""); setColorSet(""); setDesc(""); setHomeOk(false); setHomePrice(""); setNoExtPrice(""); setHomeNoExtPrice("");
     toast(t("saved")); onDone && onDone();
   };
 
@@ -1061,6 +1067,10 @@ function AddService({ services, setServices, settings, onDone }) {
       <label>{t("category")}</label>
       <input list="ss-groups" value={group} onChange={(e) => setGroup(e.target.value)} placeholder={t("categoryPh")} />
       <datalist id="ss-groups">{existing.map((g) => <option key={g} value={g} />)}</datalist>
+      <label style={{ marginTop: 10, display: "block" }}>{t("kindLabel")}</label>
+      <input list="ss-kinds" value={kind} onChange={(e) => setKind(e.target.value)} placeholder={t("kindPh")} />
+      <datalist id="ss-kinds">{existingKinds.map((k) => <option key={k} value={k} />)}</datalist>
+      <small className="note" style={{ display: "block", textAlign: "start" }}>{t("kindHint")}</small>
       <label style={{ marginTop: 10, display: "block" }}>{t("styleName")}</label>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("styleNamePh")} />
       <label style={{ marginTop: 10, display: "block" }}>{t("styleDesc")}</label>
