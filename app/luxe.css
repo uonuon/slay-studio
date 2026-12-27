@@ -395,3 +395,10 @@ html.gate-open,html.gate-open body{overflow:hidden;}
 .xtra-qty{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
 .xtra-qty button{width:40px;height:40px;border-radius:4px;border:1px solid var(--silver);background:#fff;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;}
 .xtra-qty output{min-width:20px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;}
+
+/* booking policy: readable on the light theme (was near-white text from the old dark theme) */
+.site .policy-box{border:1px solid var(--line-2);border-radius:4px;background:#fff;padding:14px 16px;}
+.site .policy-title{color:var(--ink);font-size:14.5px;font-weight:500;}
+.site .policy-box ul{color:var(--ink-soft);font-size:14px;line-height:1.6;}
+.site .policy-box .checkrow{color:var(--ink);font-size:14.5px;}
+.site .policy-box .checkrow input[type=checkbox]{accent-color:var(--wine);width:20px;height:20px;flex:0 0 auto;}
