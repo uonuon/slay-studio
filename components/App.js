@@ -5,6 +5,7 @@ import { firstWorkingDay } from "@/lib/util";
 import { track } from "@/lib/analytics";
 import { useLang, tName } from "@/lib/i18n";
 import Hero from "./Hero";
+import Gate from "./Gate";
 import SiteNav from "./SiteNav";
 import TopBar from "./TopBar";
 import Home from "./Home";
@@ -62,6 +63,7 @@ export default function App({ seoFooter = null }) {
 
   return (
     <div className="site">
+      {view === "home" && <Gate />}
       {view === "home" && <SiteNav onBook={scrollToStyles} shopOn={shopOn || loading} />}
       {view === "book" && <TopBar title={sel.family ? tName(sel.family.group, lang) : ""} onBack={() => setView("home")} />}
       {view === "confirm" && <TopBar onBack={() => setView("home")} />}

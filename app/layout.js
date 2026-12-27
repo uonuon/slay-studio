@@ -1,3 +1,4 @@
+import Motion from "@/components/Motion";
 import "./globals.css";
 import "./site.css";
 import "@fontsource-variable/alexandria";
@@ -72,9 +73,12 @@ export default function RootLayout({ children }) {
         {/* App has its own AR/EN toggle — stop browser auto-translate, which
             rewrites text nodes and crashes React (insertBefore NotFoundError). */}
         <meta name="google" content="notranslate" />
+        {/* Returning in the same visit, or arriving on a #link: skip the entry screen before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('ss_gate')||location.hash)document.documentElement.setAttribute('data-gate','off')}catch(e){}" }} />
       </head>
       <body>
         <LangProvider>{children}</LangProvider>
+        <Motion />
         <Analytics />
       </body>
     </html>
