@@ -8,5 +8,9 @@ service cloud.firestore {
     match /reviews/{doc}  { allow read: if true; allow write: if request.auth != null; }
     match /clients/{doc}  { allow read, write: if request.auth != null; }
     match /materials/{doc} { allow read, write: if request.auth != null; }
+    // Product orders from /shop: anyone can place one, only the owner can read or change them.
+    match /orders/{doc}   { allow create: if true; allow read, update, delete: if request.auth != null; }
+    // Owner-only numbers (material cost per product).
+    match /private/{doc}  { allow read, write: if request.auth != null; }
   }
 }

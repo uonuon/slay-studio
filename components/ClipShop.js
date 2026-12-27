@@ -12,35 +12,15 @@ import { track } from "@/lib/analytics";
 import { cldImg, IMG } from "@/lib/img";
 import { useLang, biName } from "@/lib/i18n";
 import Lightbox from "./Lightbox";
+import SiteNav from "./SiteNav";
 
 // dark placeholder gradients rotated across type cards until photos are uploaded
 const TYPE_GRADS = [
-  "linear-gradient(150deg,#3A1F42,#22132B)",
-  "linear-gradient(150deg,#4A1B3C,#2A1226)",
-  "linear-gradient(150deg,#3C1530,#1E0F1E)",
-  "linear-gradient(150deg,#2C1B3E,#191223)",
+  "linear-gradient(150deg,#F3E1E3,#E9CDD3)",
+  "linear-gradient(150deg,#F5E6DF,#EDD3CF)",
+  "linear-gradient(150deg,#EFE0EA,#E2CBDA)",
+  "linear-gradient(150deg,#F1E4E0,#E6D0D4)",
 ];
-
-function ClipNav({ onOrder }) {
-  const { lang, setLang, t } = useLang();
-  return (
-    <nav className="nav scrolled">
-      <div className="nav-in">
-        <a className="brand" href="/">
-          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
-        </a>
-        <div className="nav-links">
-          <a href="/">{t("ctaBook")}</a>
-        </div>
-        <div className="langtoggle">
-          <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>ع</button>
-          <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
-        </div>
-        <button className="cta cta-sm" onClick={onOrder}>{t("clipOrderWa")}</button>
-      </div>
-    </nav>
-  );
-}
 
 // One braid-type card with a swipeable photo strip. Tap the card to choose the
 // type; once chosen, tapping a photo opens it full-screen.
@@ -210,7 +190,7 @@ export default function ClipShop() {
 
   return (
     <div className="site">
-      <ClipNav onOrder={order} />
+      <SiteNav active="shop" />
       <div className="shell clipshop">
         <header className="cliphead">
           <div className="eyebrow2">Slay Studio · {t("locLine")}</div>
@@ -319,7 +299,7 @@ export default function ClipShop() {
         )}
 
         <footer className="sfoot">
-          <img className="sfoot-logo" src="/logo-slay-light.png" alt="" />
+          <img className="sfoot-logo" src="/logo-slay-dark.png" alt="" />
           Slay Studio · <b>@slaystudioforbraids</b> · {t("locLine")}
         </footer>
       </div>

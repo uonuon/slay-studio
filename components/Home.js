@@ -5,15 +5,16 @@ import { groupStyles, hrs } from "@/lib/util";
 import { cldImg, IMG } from "@/lib/img";
 import { store } from "@/lib/store";
 import { useLang, laneLabel, tName, fmtTime } from "@/lib/i18n";
+import { PiecesStrip, ClipDemo, PromiseBand } from "./HomeShop";
 
 // (AggregateRating JSON-LD moved server-side into components/SeoSections.js
 // so non-JS crawlers see it too — one HairSalon entity, no duplicates.)
 
-// dark placeholder gradient per lane (used until a style photo is uploaded)
+// soft placeholder gradient per lane (used until a style photo is uploaded)
 const LANE_GRAD = {
-  "Slay Studio": "linear-gradient(150deg,#3A1F42,#22132B)",
-  "Little Slays": "linear-gradient(150deg,#4A1B3C,#2A1226)",
-  "Signature": "linear-gradient(150deg,#3C1530,#1E0F1E)",
+  "Slay Studio": "linear-gradient(150deg,#F3E1E3,#E9CDD3)",
+  "Little Slays": "linear-gradient(150deg,#F5E6DF,#EDD3CF)",
+  "Signature": "linear-gradient(150deg,#EFE0EA,#E2CBDA)",
 };
 
 export default function Home({ services, settings, onPick, mode = "studio", setMode, clipOn = false }) {
@@ -72,18 +73,9 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
 
   return (
     <>
-      {/* how booking works — a real sequence, so it is numbered */}
-      {!home && (
-        <section className="steps4 wrapx" aria-label={t("stepsTitle")}>
-          <h2 className="steps4-title">{t("stepsTitle")}</h2>
-          <ol>
-            <li>{t("step1")}</li>
-            <li>{t("step2")}</li>
-            <li>{t("step3", { pct })}</li>
-            <li>{t("step4")}</li>
-          </ol>
-        </section>
-      )}
+      {/* the handmade clip-in pieces, then the tap-to-clip demo */}
+      {!home && <PiecesStrip shop={settings?.shop} />}
+      {!home && <ClipDemo shop={settings?.shop} />}
 
       <section className="catalog wrapx" id="styles">
         {home && (
@@ -94,7 +86,10 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
         )}
 
         <div className="catalog-head">
-          <h2 className="sec-title">{t("stylesTitle")}</h2>
+          <div>
+            <h2 className="sec-title">{t("stylesTitle")}</h2>
+            {!home && <p className="sec-sub">{t("stylesSub")}</p>}
+          </div>
           {tabs.length > 2 && (
             <div className="tabs" role="tablist">
               {tabs.map(([k, lab]) => (
@@ -105,6 +100,19 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
             </div>
           )}
         </div>
+
+      {/* how booking works — a real sequence, so it is numbered */}
+      {!home && (
+        <section className="steps4" aria-label={t("stepsTitle")}>
+          <h2 className="steps4-title">{t("stepsTitle")}</h2>
+          <ol>
+            <li>{t("step1")}</li>
+            <li>{t("step2")}</li>
+            <li>{t("step3", { pct })}</li>
+            <li>{t("step4")}</li>
+          </ol>
+        </section>
+      )}
 
         {!services.length && <div className="emptynote">{t("setupMenu")}</div>}
         {home && services.length > 0 && grps.length === 0 && <div className="emptynote">{t("noHomeServices")}</div>}
@@ -148,22 +156,7 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
           })}
       </section>
 
-      {/* clip-in braids: the daylight section — replaces the old split entry screen */}
-      {clipOn && !home && (
-        <section className="clipfeat">
-          <div className="wrapx clipfeat-in">
-            <a className="clipfeat-photo" href="/clip-ins" aria-hidden="true" tabIndex={-1}>
-              <img src="/hero-clip.jpg" alt="" width="720" height="1280" loading="lazy" />
-            </a>
-            <div className="clipfeat-copy">
-              <p className="clipfeat-kicker">{t("clipKicker")}</p>
-              <h2 className="sec-title">{t("gateClipTitle")}</h2>
-              <p>{t("gateClipSub")}</p>
-              <a className="cta cta-dark" href="/clip-ins">{t("clipBandBtn")}</a>
-            </div>
-          </div>
-        </section>
-      )}
+      {!home && <PromiseBand />}
 
       {swatches.length > 0 && (
         <section className="shades wrapx">

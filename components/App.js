@@ -5,47 +5,11 @@ import { firstWorkingDay } from "@/lib/util";
 import { track } from "@/lib/analytics";
 import { useLang, tName } from "@/lib/i18n";
 import Hero from "./Hero";
+import SiteNav from "./SiteNav";
 import TopBar from "./TopBar";
 import Home from "./Home";
 import Booking from "./Booking";
 import Confirm from "./Confirm";
-
-function LangToggle() {
-  const { lang, setLang } = useLang();
-  return (
-    <div className="langtoggle">
-      <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>ع</button>
-      <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
-    </div>
-  );
-}
-
-function SiteNav({ onBook, clipOn }) {
-  const { t } = useLang();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <nav className={"nav" + (scrolled ? " scrolled" : "")}>
-      <div className="nav-in">
-        <a className="brand" href="/">
-          <img src="/logo-slay-light.png" alt="Slay Studio" width="719" height="542" />
-        </a>
-        <div className="nav-links">
-          {clipOn && <a href="/clip-ins">{t("navClipLink")}</a>}
-          <a href="/prices">{t("navPrices")}</a>
-          <a href="/faq">{t("navFaq")}</a>
-        </div>
-        <LangToggle />
-        <button className="cta cta-sm" onClick={onBook}>{t("ctaBookShort")}</button>
-      </div>
-    </nav>
-  );
-}
 
 export default function App({ seoFooter = null }) {
   const { lang, t } = useLang();
@@ -94,18 +58,17 @@ export default function App({ seoFooter = null }) {
   const loading = !ready || !settings;
 
   const clipOn = !!(settings?.clipins?.enabled && (settings.clipins.types || []).length > 0);
+  const shopOn = !!(settings?.shop?.enabled && (settings.shop.products || []).some((p) => p.active !== false));
 
   return (
     <div className="site">
-      {view === "home" && <SiteNav onBook={scrollToStyles} clipOn={clipOn} />}
+      {view === "home" && <SiteNav onBook={scrollToStyles} shopOn={shopOn || loading} />}
       {view === "book" && <TopBar title={sel.family ? tName(sel.family.group, lang) : ""} onBack={() => setView("home")} />}
       {view === "confirm" && <TopBar onBack={() => setView("home")} />}
 
       {view === "home" && (
         <main className="home">
-          <div className="wrapx">
-            <Hero onBook={scrollToStyles} depositPct={settings?.depositPct} clipOn={clipOn} />
-          </div>
+          <Hero onBook={scrollToStyles} shopOn={shopOn || loading} />
           {loading ? (
             <div className="wrapx">
               <div className="lookgrid skel" key="skel" aria-hidden="true">

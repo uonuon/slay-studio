@@ -7,6 +7,7 @@ import { syncCalendar, syncSchedule } from "@/lib/calsync";
 import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
+import { OrdersPanel, ShopPanel, ProductsMoney } from "@/components/DashShop";
 import { messageTemplates, bookingTemplates, fillTemplate } from "@/lib/messageTemplates";
 
 function AdLang() {
@@ -63,12 +64,14 @@ export default function Dashboard({ services, settings, setServices, setSettings
   const PRIMARY = [
     ["sched", "📅", t("tabSchedule")],
     ["clients", "👥", t("tabClients")],
+    ["orders", "🛍️", t("tabOrders")],
     ["messages", "💬", t("tabMessages")],
     ["money", "📊", t("tabMoney")],
     ["materials", "📦", t("materials")],
   ];
   const MANAGE = [
     ["services", "💈", t("servicesPrices")],
+    ["shop", "🏷️", t("tabShop")],
     ["clipins", "🎀", t("tabClipins")],
     ["colors", "🎨", t("colors")],
     ["arrange", "🔃", t("arrange")],
@@ -107,6 +110,8 @@ export default function Dashboard({ services, settings, setServices, setSettings
             <Schedule bookings={bookings} settings={settings} services={services} openAdd={openAdd} setOpenAdd={setOpenAdd} setStatus={setStatus} onAdded={refresh} />
           )}
           {tab === "clients" && <Clients bookings={bookings} settings={settings} />}
+          {tab === "orders" && <OrdersPanel settings={settings} />}
+          {tab === "shop" && <ShopPanel settings={settings} setSettings={setSettings} />}
           {tab === "messages" && <MessagesPanel settings={settings} setSettings={setSettings} />}
           {tab === "money" && <Money bookings={bookings} settings={settings} />}
           {tab === "materials" && <MaterialsPanel />}
@@ -388,6 +393,7 @@ function Money({ bookings, settings }) {
       {pend > 0 && (
         <div className="card"><div className="meta" style={{ color: "var(--warn)" }}>{t("pendingWaiting", { n: pend })}</div></div>
       )}
+      <ProductsMoney />
     </div>
   );
 }
