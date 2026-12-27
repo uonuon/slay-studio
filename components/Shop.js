@@ -174,6 +174,10 @@ function Piece({ p, settings, onBack, onZoom }) {
           <p className="pline">{biField(p, "line", lang)}</p>
           <p className="pmeta"><Price p={p} /></p>
 
+          {done
+            ? <OrderDone o={done} p={p} settings={settings} onBack={onBack} />
+            : <OrderForm p={p} settings={settings} onDone={setDone} />}
+
           <h2 className="psub">{t("howClips")}</h2>
           <p className="pattach">{biField(p, "attach", lang)}</p>
           {p.before && p.after && <ClipStage before={p.before} after={p.after} />}
@@ -195,10 +199,6 @@ function Piece({ p, settings, onBack, onZoom }) {
             {(p.kind === "curly" || p.wavy) && <li>{t("careCurly")}</li>}
             <li>{t("careNoReturn")}</li>
           </ul>
-
-          {done
-            ? <OrderDone o={done} p={p} settings={settings} onBack={onBack} />
-            : <OrderForm p={p} settings={settings} onDone={setDone} />}
         </div>
       </div>
     </div>
