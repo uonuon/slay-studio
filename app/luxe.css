@@ -402,3 +402,7 @@ html.gate-open,html.gate-open body{overflow:hidden;}
 .site .policy-box ul{color:var(--ink-soft);font-size:14px;line-height:1.6;}
 .site .policy-box .checkrow{color:var(--ink);font-size:14.5px;}
 .site .policy-box .checkrow input[type=checkbox]{accent-color:var(--wine);width:20px;height:20px;flex:0 0 auto;}
+
+/* dashboard photo tiles: cover marker and "make cover" */
+.cliptype-pic .pic-first{top:auto;bottom:-7px;inset-inline-end:-7px;background:#7B1E3C;color:#fff;font-size:12px;}
+.cliptype-pic .pic-cover{position:absolute;left:0;right:0;bottom:0;background:rgba(42,22,48,.78);color:#fff;font-size:9.5px;line-height:1.5;text-align:center;border-radius:0 0 9px 9px;}

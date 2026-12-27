@@ -205,24 +205,27 @@ export function OrdersPanel({ settings }) {
   );
 }
 
-export function Pics({ label, list, onChange }) {
+export function Pics({ label, list, onChange, cover, one }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const pick = async (e) => {
     const files = Array.from(e.target.files || []); e.target.value = "";
     if (!files.length) return; setBusy(true);
-    try { const urls = []; for (const f of files) urls.push(await uploadImage(f)); onChange([...list, ...urls]); }
+    try { const urls = []; for (const f of files) urls.push(await uploadImage(f)); onChange(one ? urls.slice(-1) : [...list, ...urls]); }
     catch (err) { toast("⚠︎"); }
     setBusy(false);
   };
   return (
     <div style={{ marginTop: 10 }}>
       <small className="note">{label}</small>
-      <input ref={ref} type="file" accept="image/*" multiple onChange={pick} style={{ display: "none" }} />
+      <input ref={ref} type="file" accept="image/*" multiple={!one} onChange={pick} style={{ display: "none" }} />
       <div className="cliptype-pics">
         {list.map((src, i) => (
           <div key={src + i} className="cliptype-pic" style={{ backgroundImage: `url(${thumb(src)})` }}>
             <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))}>✕</button>
+            {cover && (i === 0
+              ? <span className="pic-cover">{cover}</span>
+              : <button type="button" className="pic-first" title={cover} aria-label={cover} onClick={() => onChange([src, ...list.filter((_, j) => j !== i)])}>↑</button>)}
           </div>
         ))}
         <button type="button" className="sw-imgbtn" disabled={busy} onClick={() => ref.current?.click()}>{busy ? "…" : "＋"}</button>
@@ -272,8 +275,11 @@ function PieceRow({ p, cost, onPatch, onCost, onRemove }) {
           {txt("extraNameAr", t("nameArLabel"), "rtl")}
           <label className="ordnum" style={{ marginTop: 8 }}><span>{t("ordPrice")}</span>
             <input value={p.extraPrice || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => onPatch({ extraPrice: +e.target.value.replace(/[^\d]/g, "") || 0 })} /></label>
-          <Pics label={t("shopRealPics")} list={p.real || []} onChange={(real) => onPatch({ real })} />
+          <Pics label={t("shopRealPics")} list={p.real || []} onChange={(real) => onPatch({ real })} cover={t("picCover")} />
           <Pics label={t("shopAiPics")} list={p.ai || []} onChange={(ai) => onPatch({ ai })} />
+          <Pics one label={t("picBefore")} list={p.before ? [p.before] : []} onChange={(l) => onPatch({ before: l[0] || "" })} />
+          <Pics one label={t("picAfter")} list={p.after ? [p.after] : []} onChange={(l) => onPatch({ after: l[0] || "" })} />
+          {(p.extraName || p.extraNameAr) && <Pics one label={t("picExtra")} list={p.extraImg ? [p.extraImg] : []} onChange={(l) => onPatch({ extraImg: l[0] || "" })} />}
           <div style={{ marginTop: 12 }}>
             {ask
               ? <><button className="danger sm" onClick={onRemove}>{t("remove")}</button> <button className="ghost sm" onClick={() => setAsk(false)}>✕</button></>
