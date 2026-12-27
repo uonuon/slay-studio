@@ -7,7 +7,7 @@ import { syncCalendar, syncSchedule } from "@/lib/calsync";
 import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
-import { OrdersPanel, ShopPanel, ProductsMoney } from "@/components/DashShop";
+import { OrdersPanel, ShopPanel, ProductsMoney, AddonsPanel } from "@/components/DashShop";
 import { messageTemplates, bookingTemplates, fillTemplate } from "@/lib/messageTemplates";
 
 function AdLang() {
@@ -71,6 +71,7 @@ export default function Dashboard({ services, settings, setServices, setSettings
   ];
   const MANAGE = [
     ["services", "💈", t("servicesPrices")],
+    ["addons", "✨", t("tabAddons")],
     ["shop", "🏷️", t("tabShop")],
     ["clipins", "🎀", t("tabClipins")],
     ["colors", "🎨", t("colors")],
@@ -111,6 +112,7 @@ export default function Dashboard({ services, settings, setServices, setSettings
           )}
           {tab === "clients" && <Clients bookings={bookings} settings={settings} />}
           {tab === "orders" && <OrdersPanel settings={settings} />}
+          {tab === "addons" && <AddonsPanel settings={settings} setSettings={setSettings} services={services} />}
           {tab === "shop" && <ShopPanel settings={settings} setSettings={setSettings} />}
           {tab === "messages" && <MessagesPanel settings={settings} setSettings={setSettings} />}
           {tab === "money" && <Money bookings={bookings} settings={settings} />}
@@ -141,7 +143,7 @@ function BookingCard({ b, settings, services = [], setStatus, onChanged }) {
   const { lang, t } = useLang();
   const dep = Math.round((b.price * settings.depositPct) / 100);
   const dateStr = fmtDateL(b.date, lang);
-  const svcName = tName(b.serviceName, lang) + (b.noExt ? " · " + t("noExt") : "") + (b.color ? " · " + b.color : "");
+  const svcName = tName(b.serviceName, lang) + (b.noExt ? " · " + t("noExt") : "") + (b.color ? " · " + b.color : "") + ((b.addons || []).length ? " · + " + b.addons.map((a) => a.name).join(", ") : "");
   const conf = t("waConfirm", { name: b.clientName, service: svcName, date: dateStr, time: fmtTime(b.start, lang), dep: dep.toLocaleString(), ip: settings.instapay });
   const rem = t("waRemind", { name: b.clientName, service: svcName, date: dateStr, time: fmtTime(b.start, lang) });
   const editable = b.status !== "done" && b.status !== "cancelled";

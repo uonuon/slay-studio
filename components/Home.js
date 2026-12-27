@@ -5,7 +5,7 @@ import { groupStyles, hrs } from "@/lib/util";
 import { cldImg, IMG } from "@/lib/img";
 import { store } from "@/lib/store";
 import { useLang, laneLabel, tName, fmtTime } from "@/lib/i18n";
-import { PiecesStrip, ClipDemo, PromiseBand } from "./HomeShop";
+import { PromiseBand } from "./HomeShop";
 
 // (AggregateRating JSON-LD moved server-side into components/SeoSections.js
 // so non-JS crawlers see it too — one HairSalon entity, no duplicates.)
@@ -74,8 +74,6 @@ export default function Home({ services, settings, onPick, mode = "studio", setM
   return (
     <>
       {/* the handmade clip-in pieces, then the tap-to-clip demo */}
-      {!home && <PiecesStrip shop={settings?.shop} />}
-      {!home && <ClipDemo shop={settings?.shop} />}
 
       <section className="catalog wrapx" id="styles">
         {home && (

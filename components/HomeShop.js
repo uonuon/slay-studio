@@ -102,11 +102,7 @@ export function PromiseBand() {
   const { t } = useLang();
   return (
     <section className="promise">
-      <div className="wrapx promise-in">
-        <div className="promise-photos">
-          <span><img src="/campaign/twin-cairo.webp" alt="" loading="lazy" /><AiTag /></span>
-          <span><img src="/campaign/burg-rooftop.webp" alt="" loading="lazy" /><AiTag /></span>
-        </div>
+      <div className="wrapx promise-in promise-solo">
         <div className="promise-copy">
           <h2 className="sec-title">{t("promiseTitle")}</h2>
           <p>{t("promiseBody")}</p>

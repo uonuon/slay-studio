@@ -5,7 +5,7 @@ import { store } from "@/lib/store";
 import { availableStarts, dstr, hrs, t2m, todayStr, uid, toast, isDayFullyBlocked, findPromo, applyPromo, waLink } from "@/lib/util";
 import { track } from "@/lib/analytics";
 import { cldImg, IMG } from "@/lib/img";
-import { useLang, tVariant, tName, dayShort, fmtDateL, fmtTime } from "@/lib/i18n";
+import { useLang, tVariant, tName, dayShort, fmtDateL, fmtTime, biName } from "@/lib/i18n";
 import Lightbox from "./Lightbox";
 
 export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
@@ -26,6 +26,10 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
   const [addr, setAddr] = useState("");
   const [noExt, setNoExt] = useState(false); // "without extensions" — only offered when the owner set that price
   const [agree, setAgree] = useState(false); // booking policy accepted
+  const [picked, setPicked] = useState([]); // ids of chosen add-ons
+  const addons = (settings.addons || []).filter((a) => a.active && (a.name || a.nameAr) && (!(a.groups || []).length || a.groups.includes(group.group)));
+  const chosen = addons.filter((a) => picked.includes(a.id));
+  const addonsSum = chosen.reduce((s, a) => s + (+a.price || 0), 0);
 
   const colors = useMemo(() => {
     if (!settings.colorsEnabled) return [];                 // colour feature off → no picker / no add-on
@@ -36,7 +40,7 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
   const promo = useMemo(() => findPromo(settings, promoInput), [settings, promoInput]);
   const canNoExt = home ? +service?.homeNoExtPrice > 0 : +service?.noExtPrice > 0;
   const studioPrice = noExt && canNoExt ? +service.noExtPrice : (service?.price || 0);
-  const base = studioPrice + (color?.price || 0);
+  const base = studioPrice + (color?.price || 0) + addonsSum;
   const total = applyPromo(base, promo);
 
   // 28-day strip
@@ -75,6 +79,7 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
       color: color?.name || "", colorHex: color?.hex || "",
       promoCode: promo?.code || "", discountPct: promo?.pct || 0,
       noExt: noExt && canNoExt, policyAccepted: true,
+      addons: chosen.map((a) => ({ name: a.name || a.nameAr, price: +a.price || 0 })),
       date, start, clientName: name.trim(), clientPhone: phone.trim(), status: "pending", createdAt: Date.now(),
     };
     // Persist without the (heavy) image; pass it to the confirm screen in memory only.
@@ -183,6 +188,26 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {service && !home && addons.length > 0 && (
+        <div className="card">
+          <label>{t("addonsTitle")}</label>
+          <div className="chips">
+            {addons.map((a) => {
+              const on = picked.includes(a.id);
+              return (
+                <div key={a.id} role="checkbox" aria-checked={on} tabIndex={0} className={"chip" + (on ? " on" : "")}
+                  onClick={() => setPicked((p) => (on ? p.filter((x) => x !== a.id) : [...p, a.id]))}
+                  onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.currentTarget.click(); } }}>
+                  <div className="cs">{biName(a, lang)}</div>
+                  <div className="cp">{+a.price > 0 ? `+${(+a.price).toLocaleString()} ${t("egp")}` : "+0"}</div>
+                </div>
+              );
+            })}
+          </div>
+          <small className="note">{t("addonsNote")}</small>
         </div>
       )}
 

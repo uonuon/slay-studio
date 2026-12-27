@@ -12,12 +12,17 @@ import { biField } from "@/lib/i18n-shop";
 import { productPhotos, depositOf } from "@/lib/products";
 import SiteNav from "./SiteNav";
 import Lightbox from "./Lightbox";
-import { AiTag, ClipStage, activePieces, pieceImg } from "./HomeShop";
+import { AiTag, ClipStage, ClipDemo, activePieces, pieceImg } from "./HomeShop";
 
 function Price({ p }) {
   const { t } = useLang();
+  const was = +p.listPrice > +p.price ? +p.listPrice : 0;
   return +p.price > 0
-    ? <span className="pprice"><b>{(+p.price).toLocaleString()}</b> {t("egp")}</span>
+    ? <span className="pprice">
+        {was > 0 && <><s>{was.toLocaleString()}</s>{" "}</>}
+        <b>{(+p.price).toLocaleString()}</b> {t("egp")}
+        {was > 0 && <span className="poff">{t("offerTag")} −{Math.round((1 - p.price / was) * 100)}%</span>}
+      </span>
     : <span className="pprice ask">{t("priceOnWa")}</span>;
 }
 
@@ -251,6 +256,8 @@ export default function Shop() {
                 );
               })}
             </div>
+
+            <ClipDemo shop={shop} />
 
             {clipOn && (
               <aside className="custom">

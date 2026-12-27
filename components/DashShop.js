@@ -257,6 +257,8 @@ function PieceRow({ p, cost, onPatch, onCost, onRemove }) {
           <div className="ordmoney" style={{ marginTop: 10 }}>
             <label className="ordnum"><span>{t("ordPrice")}</span>
               <input value={p.price || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => onPatch({ price: +e.target.value.replace(/[^\d]/g, "") || 0 })} /></label>
+            <label className="ordnum"><span>{t("shopListPrice")}</span>
+              <input value={p.listPrice || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => onPatch({ listPrice: +e.target.value.replace(/[^\d]/g, "") || 0 })} /></label>
             <label className="ordnum"><span>{t("ordCost")} 🔒</span>
               <input value={cost || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => onCost(+e.target.value.replace(/[^\d]/g, "") || 0)} /></label>
             <div className="ordnum"><span>{t("ordProfit")}</span><b>{p.price ? egp(p.price - (cost || 0)) : "—"}</b></div>
@@ -322,6 +324,49 @@ export function ShopPanel({ settings, setSettings }) {
           onRemove={() => setDraft((d) => ({ ...d, products: d.products.filter((_, j) => j !== i) }))} />
       ))}
       <button className="ghost sm" onClick={() => setDraft((d) => ({ ...d, products: [...d.products, { id: "p-" + uid().slice(-6), kind: "braids", active: false, price: 0, name: "", nameAr: "", real: [], ai: [] }] }))}>＋ {t("shopAddPiece")}</button>
+      <button className="pink" onClick={save}>{t("save")}</button>
+    </div>
+  );
+}
+
+// Booking add-ons (glitter, accessories…): price, on/off, and which styles show them.
+export function AddonsPanel({ settings, setSettings, services }) {
+  const { t } = useLang();
+  const [list, setList] = useState(() => JSON.parse(JSON.stringify(settings.addons || [])));
+  const groups = useMemo(() => Array.from(new Set((services || []).map((s) => s.group || String(s.name).split(" · ")[0]))), [services]);
+  const upd = (i, patch) => setList((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const save = async () => {
+    const addons = list.filter((a) => ((a.name || "") + (a.nameAr || "")).trim()).map((a) => ({ ...a, name: (a.name || "").trim(), nameAr: (a.nameAr || "").trim(), price: +a.price || 0 }));
+    const ns = { ...settings, addons };
+    try { await store.saveSettings(ns); setSettings(ns); setList(JSON.parse(JSON.stringify(addons))); toast(t("saved")); } catch (e) { toast("⚠︎"); }
+  };
+  return (
+    <div className="panelcol">
+      <small className="note" style={{ marginBottom: 4 }}>{t("addonsHint")}</small>
+      {list.map((a, i) => (
+        <div key={a.id} className="card" style={{ background: "var(--card-2)" }}>
+          <label className="checkrow">
+            <input type="checkbox" checked={!!a.active} onChange={(e) => upd(i, { active: e.target.checked })} />
+            <span>{t("addonOn")}</span>
+          </label>
+          <input value={a.name || ""} onChange={(e) => upd(i, { name: e.target.value })} placeholder={t("nameEnLabel")} dir="ltr" style={{ marginTop: 8 }} />
+          <input value={a.nameAr || ""} onChange={(e) => upd(i, { nameAr: e.target.value })} placeholder={t("nameArLabel")} dir="rtl" style={{ marginTop: 8 }} />
+          <div className="ordmoney" style={{ marginTop: 10 }}>
+            <label className="ordnum"><span>{t("ordPrice")}</span>
+              <input value={a.price || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => upd(i, { price: +e.target.value.replace(/[^\d]/g, "") || 0 })} /></label>
+            <button className="ghost sm orddel" onClick={() => setList((l) => l.filter((_, j) => j !== i))}>{t("remove")}</button>
+          </div>
+          <small className="note" style={{ marginTop: 10 }}>{t("addonStyles")}</small>
+          <div className="matcats">
+            <button className={"matcat" + (!(a.groups || []).length ? " on" : "")} onClick={() => upd(i, { groups: [] })}>{t("addonAll")}</button>
+            {groups.map((g) => {
+              const on = (a.groups || []).includes(g);
+              return <button key={g} className={"matcat" + (on ? " on" : "")} onClick={() => upd(i, { groups: on ? a.groups.filter((x) => x !== g) : [...(a.groups || []), g] })}>{g}</button>;
+            })}
+          </div>
+        </div>
+      ))}
+      <button className="ghost sm" onClick={() => setList((l) => [...l, { id: "a-" + uid().slice(-6), name: "", nameAr: "", price: 0, active: false, groups: [] }])}>＋ {t("addonNew")}</button>
       <button className="pink" onClick={save}>{t("save")}</button>
     </div>
   );
