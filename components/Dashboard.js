@@ -7,7 +7,7 @@ import { syncCalendar, syncSchedule } from "@/lib/calsync";
 import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
-import { OrdersPanel, ShopPanel, ProductsMoney, AddonsPanel } from "@/components/DashShop";
+import { OrdersPanel, ShopPanel, ProductsMoney, AddonsPanel, Pics } from "@/components/DashShop";
 import { messageTemplates, bookingTemplates, fillTemplate } from "@/lib/messageTemplates";
 
 function AdLang() {
@@ -1019,6 +1019,8 @@ function ServiceRow({ s, setServices, settings }) {
             </>
           )}
           <input ref={inputRef} type="file" accept="image/*" onChange={onPhoto} style={{ display: "none" }} />
+          <Pics label={t("morePhotos")} list={s.imgs || []}
+            onChange={async (imgs) => { await store.saveService({ ...s, imgs }); setServices(await store.getServices()); toast(t("photoSaved")); }} />
           <div className="acts">
             <button className="pink sm" onClick={save}>{t("save")}</button>
             <button className="ghost sm" disabled={busy} onClick={() => inputRef.current?.click()}>{img ? t("changePhoto") : t("addPhoto")}</button>

@@ -381,3 +381,8 @@ html.gate-open,html.gate-open body{overflow:hidden;}
 .poff{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:3px;background:var(--wine);color:#fff;font-size:11.5px;font-weight:500;vertical-align:2px;white-space:nowrap;}
 .pmeta .pprice s{font-size:17px;}
 .shop .demo{margin-top:clamp(36px,6vw,72px);padding-inline:0;}
+
+/* extra photos of a studio style */
+.stylethumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;}
+.stylethumbs button{flex:0 0 58px;height:72px;padding:0;border-radius:2px;border:1.5px solid transparent;background:#F3E1E3 center/cover no-repeat;cursor:pointer;opacity:.75;}
+.stylethumbs button.on{border-color:var(--wine);opacity:1;}

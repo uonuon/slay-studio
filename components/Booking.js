@@ -105,7 +105,12 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
     if (typeof window !== "undefined") window.open(waLink(settings.whatsapp, msg), "_blank", "noopener");
   };
 
-  const styleImg = service?.img || groupImg;
+  // every photo of the chosen size, or of the whole style before a size is picked
+  const photosOf = (o) => [o.img, ...(o.imgs || [])].filter(Boolean);
+  const shots = Array.from(new Set(service && photosOf(service).length ? photosOf(service) : group.opts.flatMap(photosOf)));
+  const [shot, setShot] = useState(0);
+  useEffect(() => { setShot(0); }, [service]);
+  const styleImg = shots[Math.min(shot, shots.length - 1)] || service?.img || groupImg;
 
   const groups = [
     [t("morning"), (tm) => t2m(tm) < 720],
@@ -134,6 +139,14 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
         {styleImg
           ? <div className="styleimg zoomable" style={{ backgroundImage: `url(${cldImg(styleImg, IMG.hero)})` }} onClick={() => setZoom(cldImg(styleImg, IMG.full))} />
           : <div className="styleimg ph">{LANE_META[group.lane]?.emoji || "✨"}</div>}
+        {shots.length > 1 && (
+          <div className="stylethumbs" role="tablist" aria-label={t("morePhotos")}>
+            {shots.map((src, i) => (
+              <button key={src} type="button" role="tab" aria-selected={i === shot} className={i === shot ? "on" : ""}
+                style={{ backgroundImage: `url(${cldImg(src, IMG.swatch)})` }} onClick={() => setShot(i)} />
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="book-panel">

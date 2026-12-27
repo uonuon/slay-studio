@@ -205,7 +205,7 @@ export function OrdersPanel({ settings }) {
   );
 }
 
-function Pics({ label, list, onChange }) {
+export function Pics({ label, list, onChange }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const pick = async (e) => {
