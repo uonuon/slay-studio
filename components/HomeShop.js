@@ -63,7 +63,7 @@ export function ClipStage({ before, after, label }) {
         <i className={on ? "" : "on"}>{t("demoOff")}</i>
         <i className={on ? "on" : ""}>{t("demoOn")}</i>
       </span>
-      <AiTag />
+      {String(on ? after : before).includes("campaign/") && <AiTag />}
     </button>
   );
 }
