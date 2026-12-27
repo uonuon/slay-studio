@@ -165,6 +165,7 @@ function Piece({ p, settings, onBack, onZoom }) {
 
           <h2 className="psub">{t("careTitle")}</h2>
           <ul className="pget">
+            <li>{t("careColour")}</li>
             <li>{t("careHair")}</li>
             <li>{t("careHeat")}</li>
             <li>{t("careLife")}</li>
