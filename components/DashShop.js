@@ -267,6 +267,11 @@ function PieceRow({ p, cost, onPatch, onCost, onRemove }) {
           {txt("lineAr", t("shopLineAr"), "rtl")}
           {txt("attach", t("shopAttachEn"), "ltr")}
           {txt("attachAr", t("shopAttachAr"), "rtl")}
+          <small className="note" style={{ marginTop: 10 }}>{t("shopExtra")}</small>
+          {txt("extraName", t("nameEnLabel"), "ltr")}
+          {txt("extraNameAr", t("nameArLabel"), "rtl")}
+          <label className="ordnum" style={{ marginTop: 8 }}><span>{t("ordPrice")}</span>
+            <input value={p.extraPrice || ""} inputMode="numeric" dir="ltr" placeholder="0" onChange={(e) => onPatch({ extraPrice: +e.target.value.replace(/[^\d]/g, "") || 0 })} /></label>
           <Pics label={t("shopRealPics")} list={p.real || []} onChange={(real) => onPatch({ real })} />
           <Pics label={t("shopAiPics")} list={p.ai || []} onChange={(ai) => onPatch({ ai })} />
           <div style={{ marginTop: 12 }}>

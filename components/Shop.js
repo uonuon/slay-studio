@@ -59,16 +59,19 @@ function OrderForm({ p, settings, onDone }) {
   const [area, setArea] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [qty, setQty] = useState(0); // optional extra piece (e.g. curly fringe)
 
   const submit = async () => {
     if (!name.trim() || !phone.trim()) return toast(t("orderNeedName"));
     if (method === "delivery" && !area.trim()) return toast(t("orderNeedArea"));
     setBusy(true);
-    const price = +p.price || 0;
+    const extraOn = qty > 0 && +p.extraPrice > 0;
+    const price = (+p.price || 0) + (extraOn ? qty * +p.extraPrice : 0);
     const id = uid();
     const o = {
       id, ref: id.slice(-5).toUpperCase(), createdAt: Date.now(), status: "new", source: "shop",
-      productId: p.id, productName: p.name || p.nameAr, kind: p.kind || "",
+      productId: p.id, productName: (p.name || p.nameAr) + (extraOn ? ` + ${qty}× ${p.extraName || p.extraNameAr}` : ""), kind: p.kind || "",
+      extraQty: extraOn ? qty : 0,
       price, deposit: depositOf(price, shop),
       clientName: name.trim(), clientPhone: phone.trim(),
       method, area: method === "delivery" ? area.trim() : "", note: note.trim(), lang,
@@ -103,6 +106,21 @@ function OrderForm({ p, settings, onDone }) {
           <small className="note">{+shop.deliveryFee > 0 ? t("deliveryFeeLine", { n: (+shop.deliveryFee).toLocaleString() }) : t("deliveryAsk")}</small>
         </>
       )}
+      {+p.extraPrice > 0 && (p.extraName || p.extraNameAr) && (
+        <div className="xtra">
+          {p.extraImg && <img src={pieceImg(p.extraImg, IMG.swatch)} alt="" loading="lazy" />}
+          <div className="xtra-txt">
+            <b>{lang === "ar" ? (p.extraNameAr || p.extraName) : (p.extraName || p.extraNameAr)}</b>
+            <span>{t("extraEach", { n: (+p.extraPrice).toLocaleString() })}</span>
+          </div>
+          <div className="xtra-qty" role="group" aria-label={p.extraName}>
+            <button type="button" aria-label="−" onClick={() => setQty((q) => Math.max(0, q - 1))}>−</button>
+            <output>{qty}</output>
+            <button type="button" aria-label="+" onClick={() => setQty((q) => Math.min(6, q + 1))}>+</button>
+          </div>
+        </div>
+      )}
+      {qty > 0 && +p.price > 0 && <small className="note">{t("orderTotal", { n: ((+p.price) + qty * +p.extraPrice).toLocaleString() })}</small>}
       <label>{t("orderNote")}</label>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("orderNotePh")} rows={2} />
       <button className="cta full" disabled={busy} onClick={submit}>{busy ? t("orderSending") : t("orderSend")}</button>
