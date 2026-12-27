@@ -163,6 +163,15 @@ function Piece({ p, settings, onBack, onZoom }) {
             <li>{+shop.leadDays > 0 ? t("leadDaysLine", { n: +shop.leadDays }) : t("leadAsk")}</li>
           </ul>
 
+          <h2 className="psub">{t("careTitle")}</h2>
+          <ul className="pget">
+            <li>{t("careHair")}</li>
+            <li>{t("careHeat")}</li>
+            <li>{t("careLife")}</li>
+            {(p.kind === "curly" || p.wavy) && <li>{t("careCurly")}</li>}
+            <li>{t("careNoReturn")}</li>
+          </ul>
+
           {done
             ? <OrderDone o={done} p={p} settings={settings} onBack={onBack} />
             : <OrderForm p={p} settings={settings} onDone={setDone} />}
