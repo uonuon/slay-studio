@@ -105,9 +105,11 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
     if (typeof window !== "undefined") window.open(waLink(settings.whatsapp, msg), "_blank", "noopener");
   };
 
-  // every photo of the chosen size, or of the whole style before a size is picked
-  const photosOf = (o) => [o.img, ...(o.imgs || [])].filter(Boolean);
-  const shots = Array.from(new Set(service && photosOf(service).length ? photosOf(service) : group.opts.flatMap(photosOf)));
+  // only the photos of the chosen size; before a size is picked, those of the first size.
+  // A size with no photos of its own borrows the first one that has some.
+  const photosOf = (o) => (o ? [o.img, ...(o.imgs || [])].filter(Boolean) : []);
+  const firstWithPhotos = group.opts.find((o) => photosOf(o).length);
+  const shots = Array.from(new Set(photosOf(service).length ? photosOf(service) : photosOf(firstWithPhotos)));
   const [shot, setShot] = useState(0);
   useEffect(() => { setShot(0); }, [service]);
   const styleImg = shots[Math.min(shot, shots.length - 1)] || service?.img || groupImg;

@@ -73,7 +73,6 @@ export default function Dashboard({ services, settings, setServices, setSettings
     ["services", "💈", t("servicesPrices")],
     ["addons", "✨", t("tabAddons")],
     ["shop", "🏷️", t("tabShop")],
-    ["clipins", "🎀", t("tabClipins")],
     ["colors", "🎨", t("colors")],
     ["arrange", "🔃", t("arrange")],
     ["availability", "🕑", t("availability")],

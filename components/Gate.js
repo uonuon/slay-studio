@@ -52,7 +52,7 @@ export default function Gate({ shopHref = "/shop" }) {
       </div>
       <div className="gate2-panels">
         <a className="gate2-panel p-studio" href="/#styles" onClick={choose("studio")}>
-          <img src="/hero-braids.jpg" alt="" fetchPriority="high" />
+          <img src="/gate-studio.jpg" alt="" fetchPriority="high" />
           <span className="gate2-copy">
             <span className="gate2-title">{t("gStudioT")}</span>
             <span className="gate2-sub">{t("gStudioS")}</span>
@@ -60,7 +60,7 @@ export default function Gate({ shopHref = "/shop" }) {
           </span>
         </a>
         <a className="gate2-panel p-shop" href={shopHref} onClick={choose("shop")}>
-          <img src="/hero-clip.jpg" alt="" fetchPriority="high" />
+          <img src="/gate-shop.jpg" alt="" fetchPriority="high" />
           <span className="gate2-copy">
             <span className="gate2-title">{t("gShopT")}</span>
             <span className="gate2-sub">{t("gShopS")}</span>
