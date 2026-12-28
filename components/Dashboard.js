@@ -4,7 +4,7 @@ import { USE_FB } from "@/lib/firebase";
 import { LANES } from "@/lib/config";
 import { store } from "@/lib/store";
 import { syncCalendar, syncSchedule } from "@/lib/calsync";
-import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt } from "@/lib/util";
+import { todayStr, dstr, uid, waLink, toast, groupKey, groupStyles, normPhone, copyToClipboard, isBlockedAt, bookingDeposit } from "@/lib/util";
 import { uploadImage, cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, dayShort, laneLabel, fmtTime } from "@/lib/i18n";
 import { OrdersPanel, ShopPanel, ProductsMoney, AddonsPanel, Pics } from "@/components/DashShop";
@@ -140,7 +140,7 @@ export default function Dashboard({ services, settings, setServices, setSettings
 
 function BookingCard({ b, settings, services = [], setStatus, onChanged }) {
   const { lang, t } = useLang();
-  const dep = Math.round((b.price * settings.depositPct) / 100);
+  const dep = bookingDeposit(b.price, settings.depositPct);
   const dateStr = fmtDateL(b.date, lang);
   const svcName = tName(b.serviceName, lang) + (b.noExt ? " · " + t("noExt") : "") + (b.color ? " · " + b.color : "") + ((b.addons || []).length ? " · + " + b.addons.map((a) => a.name).join(", ") : "");
   const conf = t("waConfirm", { name: b.clientName, service: svcName, date: dateStr, time: fmtTime(b.start, lang), dep: dep.toLocaleString(), ip: settings.instapay });

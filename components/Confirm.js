@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { waLink } from "@/lib/util";
+import { waLink, bookingDeposit } from "@/lib/util";
 import { track } from "@/lib/analytics";
 import { cldImg, IMG } from "@/lib/img";
 import { useLang, fmtDateL, tName, fmtTime } from "@/lib/i18n";
@@ -14,7 +14,7 @@ export default function Confirm({ booking, settings, onHome }) {
     try { await navigator.clipboard.writeText(settings.instapay); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch (e) {}
   };
   const b = booking;
-  const dep = Math.round((b.price * settings.depositPct) / 100);
+  const dep = bookingDeposit(b.price, settings.depositPct);
   const dateStr = fmtDateL(b.date, lang);
   const svcName = tName(b.serviceName, lang) + (b.noExt ? " · " + t("noExt") : "") + (b.color ? " · " + b.color : "") + ((b.addons || []).length ? " · + " + b.addons.map((a) => a.name).join(", ") : "");
   const msg = t("waClient", {
