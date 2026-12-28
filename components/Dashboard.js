@@ -948,14 +948,13 @@ function ServiceRow({ s, setServices, settings }) {
     const origGroup = groupKey(s);
     const description = desc.trim();
     await store.saveService({ ...s, lane, group: group.trim(), name: name.trim(), price: +price, dur: +dur, colorSet, description, homeOk, homePrice: +homePrice || 0, noExtPrice: +noExtPrice || 0, homeNoExtPrice: +homeNoExtPrice || 0 });
-    // a style's section, color set + description apply to all its size variants together
+    // a style's section + color set apply to all its size variants together; each size keeps its own description
     const all = await store.getServices();
     for (const x of all) {
       if (x.id === s.id || groupKey(x) !== origGroup) continue;
       const patch = {};
       if (x.lane !== lane) patch.lane = lane;
       if ((x.colorSet || "") !== colorSet) patch.colorSet = colorSet;
-      if ((x.description || "") !== description) patch.description = description;
       if (Object.keys(patch).length) await store.saveService({ ...x, ...patch });
     }
     setServices(await store.getServices()); toast(t("saved"));

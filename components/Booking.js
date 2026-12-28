@@ -129,7 +129,8 @@ export default function Booking({ sel, setSel, settings, onBack, onBooked }) {
   const homePriceLabel = service
     ? (homePrice > 0 ? homePrice.toLocaleString() : "")
     : (homePrices.length ? (Math.min(...homePrices) === Math.max(...homePrices) ? Math.min(...homePrices).toLocaleString() : Math.min(...homePrices).toLocaleString() + "+") : "");
-  const desc = service?.description || group.opts.find((o) => o.description)?.description || "";
+  // each size shows its own description; before a size is picked, the first size's
+  const desc = (service ? service.description : group.opts[0]?.description) || group.opts.find((o) => o.description)?.description || "";
   const priceLabel = service ? total.toLocaleString() : (lo === hi ? lo.toLocaleString() : lo.toLocaleString() + "+");
   const durLabel = service
     ? t("aboutHours", { n: hrs(service.dur) })
